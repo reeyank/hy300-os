@@ -1,0 +1,51 @@
+/* Miniature v2 home. 1em = width / 40 (10px at the 400px default). */
+.preview {
+  position: relative;
+  display: flex;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  border-radius: 0.4em;
+  box-shadow: inset 0 0 0 1px #23211e;
+}
+.plane {
+  flex: none;
+  width: 35%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 1.4em 1.8em;
+  background: var(--pv-signal);
+  color: var(--pv-signal-ink);
+}
+.time {
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25em;
+  padding: 0 1.6em;
+}
+.row,
+.rowOn {
+  font-family: var(--font-display);
+  font-size: 1.9em;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.22em 0.35em;
+  border-radius: 0.12em;
+  color: var(--pv-lamp-3);
+  white-space: nowrap;
+}
+.rowOn {
+  background: var(--pv-lamp);
+  color: #000;
+}

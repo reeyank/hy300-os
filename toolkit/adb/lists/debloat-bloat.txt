@@ -1,0 +1,8 @@
+# Profile "bloat" (opt-in: --profile bloat or --profile all). Vendor extras that cost RAM/CPU on a 1 GB device and
+# power no built-in feature. Disable only, always reversible with restore.sh.
+com.htc.clearmemory         # "memory cleaner" that kills apps (fights Android's own memory manager)
+com.htc.hyk_test            # factory test app
+com.htc.hyk_pcba            # factory board test app
+com.softwinner.tv.factorymenu  # factory menu
+com.mobisystems.office      # preinstalled office suite that grabs every document link
+com.softwinner.update       # second (Allwinner) OTA updater; leave enabled if you want vendor firmware updates

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/reeyank/hy300-os/security/advisories/new
+    about: Report vulnerabilities privately through GitHub. Never include secrets, remote tokens, or signing keys.
+  - name: Install, update, and troubleshooting docs
+    url: https://github.com/reeyank/hy300-os/tree/main/docs
+    about: Setup from stock projector to home screen, updates, the remote, building from source, and common fixes.
+  - name: Download the latest APK
+    url: https://hy300-os-releases.exe.xyz/
+    about: Signed release APK and the in-app update manifest for the HY300 Pro.

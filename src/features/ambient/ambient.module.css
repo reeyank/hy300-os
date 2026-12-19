@@ -1,0 +1,172 @@
+/* Ambient: the lamp is off. True black wall, dim lamp words, the theme's Signal as the only color. */
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--wall);
+  color: var(--lamp-3);
+  cursor: none;
+}
+
+/* Burn-in drift: one transform step per minute (JS), spread over the minute by the compositor. */
+.drift {
+  position: absolute;
+  transition: transform 60s linear;
+}
+
+/* ---------- clock: the default style ---------- */
+.clockWrap {
+  left: 112px;
+  top: 176px;
+}
+.bigClock {
+  display: flex;
+  align-items: flex-start;
+  font-family: var(--font-display);
+  font-size: 232px;
+  font-weight: 300;
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.bigMeridiem {
+  margin: 14px 0 0 0.16em;
+  font-family: var(--font-ui);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.clockDate {
+  margin-top: 36px;
+  padding-left: 10px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* ---------- projector light ---------- */
+.beamText {
+  left: 96px;
+  bottom: 84px;
+}
+.time {
+  display: flex;
+  align-items: flex-start;
+  font-family: var(--font-display);
+  font-size: 128px;
+  font-weight: 300;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.meridiem {
+  margin: 8px 0 0 0.18em;
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.date {
+  margin-top: 22px;
+  padding-left: 6px;
+  font-size: 22px;
+  font-weight: 500;
+}
+.cast {
+  margin-top: 6px;
+  padding-left: 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* ---------- film stills (2.39:1 inside the 16:9 frame) ---------- */
+.frame {
+  position: absolute;
+  left: 0;
+  top: 92px;
+  width: 1280px;
+  height: 536px;
+  overflow: hidden;
+  background: var(--wall);
+}
+.still {
+  position: absolute;
+  left: 0;
+  top: -92px;
+  width: 1280px;
+  height: 720px;
+  will-change: transform;
+}
+.kbA {
+  animation: kbA 46s linear both;
+}
+.kbB {
+  animation: kbB 46s linear both;
+}
+.stillIn.kbA {
+  animation: kbA 46s linear both, stillIn 2.8s var(--ease-standard) both;
+}
+.stillIn.kbB {
+  animation: kbB 46s linear both, stillIn 2.8s var(--ease-standard) both;
+}
+@keyframes kbA {
+  from {
+    transform: scale(1.05) translate3d(-12px, 4px, 0);
+  }
+  to {
+    transform: scale(1.01) translate3d(8px, -2px, 0);
+  }
+}
+@keyframes kbB {
+  from {
+    transform: scale(1.01) translate3d(10px, 2px, 0);
+  }
+  to {
+    transform: scale(1.05) translate3d(-8px, -4px, 0);
+  }
+}
+@keyframes stillIn {
+  from {
+    opacity: 0;
+  }
+}
+.caption {
+  left: 96px;
+  right: 96px;
+  bottom: 0;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 500;
+}
+.captionTitle {
+  animation: stillIn 1.6s var(--ease-standard) 0.8s both;
+}
+
+/* ---------- wake hint ---------- */
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 500;
+  transition: opacity 1.2s var(--ease-standard);
+}
+.hintGone {
+  opacity: 0;
+}
+
+/* ---------- reduced motion: still frames; drift steps once a minute without travelling ---------- */
+html[data-motion='reduced'] .still,
+html[data-motion='reduced'] .captionTitle {
+  animation: none;
+}
+html[data-motion='reduced'] .drift,
+html[data-motion='reduced'] .hint {
+  transition: none;
+}

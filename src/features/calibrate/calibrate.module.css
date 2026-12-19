@@ -1,0 +1,302 @@
+/* Calibrate, art direction v2 "Throw". True black wall, neutral test fields as calibration data, lamp-white
+   geometry, lamp-plate focus on the bottom pattern bar. Static single draws only: no animation, no canvas loop. */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  background: var(--wall);
+  color: var(--lamp);
+}
+
+.patternArea {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 596px;
+  overflow: hidden;
+  background: #000;
+}
+
+.pattern {
+  position: absolute;
+  inset: 0;
+}
+
+.fullSvg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 596px;
+}
+
+/* ---------- bottom control bar ---------- */
+.bar {
+  position: absolute;
+  left: 0;
+  top: 596px;
+  width: 1280px;
+  height: 124px;
+  padding: 16px var(--safe-x) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #000;
+}
+.barHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  height: 32px;
+  min-width: 0;
+}
+.name {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  color: var(--lamp);
+  white-space: nowrap;
+}
+.instruction {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-regular);
+  line-height: 1.3;
+  color: var(--lamp-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px -14px 0;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-plate);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  color: var(--lamp-3);
+  white-space: nowrap;
+}
+.tabOn {
+  color: var(--lamp);
+}
+.tab:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+.done {
+  margin-left: auto;
+  color: var(--lamp-2);
+  font-weight: var(--fw-medium);
+}
+
+/* ---------- shared SVG paint ---------- */
+.stLamp {
+  stroke: var(--lamp);
+  fill: none;
+}
+.stLamp2 {
+  stroke: var(--lamp-2);
+  fill: none;
+}
+.stLamp3 {
+  stroke: var(--lamp-3);
+  fill: none;
+}
+.fLamp {
+  fill: var(--lamp);
+}
+.svgLabel {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  fill: var(--lamp-2);
+}
+
+/* ---------- focus & sharpness ---------- */
+.focusText {
+  position: absolute;
+  left: 64px;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  z-index: 1;
+}
+.sentenceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sentence {
+  color: var(--lamp);
+}
+.sizeTag {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--lamp-3);
+}
+
+/* ---------- alignment grid ---------- */
+.gridTop,
+.gridBottom {
+  position: absolute;
+  left: 160px;
+  width: 960px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--lamp-2);
+  z-index: 1;
+  pointer-events: none;
+}
+.gridTop {
+  top: 32px;
+}
+.gridBottom {
+  top: 546px;
+}
+.gridChip {
+  display: inline-block;
+  padding: 0 10px;
+  line-height: 18px;
+  background: #000;
+}
+.gridSafe {
+  position: absolute;
+  left: 248px;
+  top: 60px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  line-height: 20px;
+  color: var(--lamp);
+  z-index: 1;
+  pointer-events: none;
+}
+.gridChipSafe {
+  display: inline-block;
+  padding: 0 8px;
+  line-height: 20px;
+  background: #000;
+}
+.gridNoteLeft,
+.gridNoteRight {
+  position: absolute;
+  top: 228px;
+  width: 116px;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--lamp-2);
+  z-index: 1;
+}
+.gridNoteLeft {
+  left: 24px;
+}
+.gridNoteRight {
+  left: 1140px;
+}
+
+/* ---------- greyscale & color charts ---------- */
+.colour {
+  position: absolute;
+  inset: 0;
+  padding: 34px 48px 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+.rowHead {
+  height: 20px;
+  margin-bottom: 10px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--lamp-2);
+}
+.rows,
+.primaryRows,
+.warmRows {
+  display: grid;
+  gap: 4px;
+}
+.rows {
+  grid-template-columns: repeat(11, 104px);
+}
+.swatchCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.swatchMajor {
+  height: 290px;
+}
+.swatchMinor {
+  height: 90px;
+}
+.pct {
+  margin-top: 10px;
+  height: 20px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  color: var(--lamp-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.rowGap {
+  height: 30px;
+  flex: none;
+}
+
+.primaryRows {
+  grid-template-columns: repeat(7, 164px);
+  gap: 6px;
+}
+.primaryBar {
+  height: 250px;
+}
+.warmRows {
+  grid-template-columns: repeat(5, 232px);
+  gap: 6px;
+}
+.warmSwatch {
+  height: 124px;
+}
+.primaryLabel {
+  margin-top: 8px;
+  height: 22px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  line-height: 22px;
+  text-align: center;
+  color: var(--lamp);
+}

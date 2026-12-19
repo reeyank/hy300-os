@@ -1,0 +1,181 @@
+/* Search (art direction v2 "Throw"): the query is set large across the top like typing on the wall,
+   the letter keys sit below it on the left, results are ListRow md on the right with a plain type word. */
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: var(--safe-y) var(--safe-x) 104px;
+  display: grid;
+  grid-template-columns: 352px 1fr;
+  grid-template-rows: 56px 1fr;
+  column-gap: 56px;
+  row-gap: 32px;
+}
+
+/* ---------- the query ---------- */
+.field {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+.query {
+  color: var(--lamp);
+  white-space: pre;
+}
+.placeholder {
+  color: var(--lamp-3);
+  white-space: nowrap;
+}
+/* a still caret: the only continuous motion on the device is ambient, so it does not blink */
+.caret {
+  flex: none;
+  width: 3px;
+  height: 46px;
+  margin: 0 2px 0 3px;
+  background: var(--lamp);
+}
+.caret + .placeholder {
+  margin-left: 8px;
+}
+.field > .caret:first-child {
+  margin-left: 0;
+}
+
+/* ---------- keyboard ---------- */
+.left {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.kb {
+  display: grid;
+  grid-template-columns: repeat(6, 52px);
+  grid-auto-rows: 52px;
+  gap: 8px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--ash-2);
+  color: var(--lamp);
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+}
+.keyWide {
+  grid-column: span 3;
+}
+.keyMid {
+  grid-column: span 2;
+}
+.key svg {
+  color: var(--lamp-2);
+}
+.key:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+.key:focus svg {
+  color: var(--plate-ink);
+}
+.hint {
+  margin-top: 20px;
+  font-size: var(--fs-caption);
+  color: var(--lamp-3);
+}
+
+/* ---------- results ---------- */
+.results {
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.results::-webkit-scrollbar {
+  display: none;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.list + .list {
+  margin-top: 14px;
+}
+.section + .section {
+  margin-top: 22px;
+}
+.sectionTitle {
+  margin: 0 14px 8px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--lamp-2);
+}
+.resultLabel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.resultText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.resultTitle,
+.resultDetail {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.resultDetail {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--text-3);
+}
+.resultMissing:not(:focus) {
+  color: var(--text-2);
+}
+.glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-2);
+}
+.swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+}
+
+.empty {
+  padding: 0 14px 24px;
+}
+.empty h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-snug);
+  color: var(--lamp);
+  overflow-wrap: anywhere;
+}
+.empty p {
+  margin-top: 8px;
+  font-size: var(--fs-label);
+  color: var(--lamp-2);
+}

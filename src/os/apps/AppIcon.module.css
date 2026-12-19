@@ -1,0 +1,65 @@
+.art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--ash-2);
+}
+
+.banner {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.icon {
+  aspect-ratio: 1;
+  height: auto;
+}
+
+.hero {
+  height: 100%;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.svg text {
+  font-family: var(--font-ui);
+}
+
+.svg :global(.ro-serif) {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.hero .svg {
+  left: 5%;
+  width: 95%;
+}
+
+.nativeIcon {
+  display: grid;
+  place-items: center;
+  background: var(--ash-2);
+}
+
+.monogram {
+  background: var(--ash-3);
+}
+
+.nativeIcon img {
+  width: 56%;
+  height: auto;
+}
+
+.banner.nativeIcon img {
+  width: auto;
+  height: 62%;
+}

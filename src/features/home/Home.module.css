@@ -1,0 +1,138 @@
+/* Home, art direction v2 ("Throw"). Comp: design/home-v2.html.
+   Left: the Signal plane, 448 px, flush to the stage edges. Right: the favorites list on the black wall at x 512. */
+
+.home {
+  position: absolute;
+  inset: 0;
+  background: var(--wall);
+}
+
+/* ---------- the plane: the projector's voice ---------- */
+.home .plane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 448px;
+}
+.planeWords {
+  height: 100%;
+  padding: 38px 48px 40px 64px;
+  display: flex;
+  flex-direction: column;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-4);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.deviceName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.clock {
+  display: block;
+  margin-top: 24px;
+  color: var(--text-1);
+}
+.date {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+}
+.widget {
+  margin-top: 20px;
+  max-width: 320px;
+}
+.controls {
+  margin: auto -14px 0;
+  display: flex;
+  flex-direction: column;
+}
+.home .control {
+  min-height: 46px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* ---------- right: your things on black ---------- */
+.main {
+  position: absolute;
+  left: 512px;
+  top: 38px;
+  width: 656px;
+}
+.hello {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  color: var(--lamp-2);
+}
+/* seven 64 px rows fit above the dock; more scroll inside (focus keeps the next row in view) */
+.list {
+  margin: 22px 0 0 -16px;
+  max-height: 448px;
+  overflow: hidden;
+}
+.listInner {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  flex: none;
+  transition: transform var(--dur-2) var(--ease-move);
+}
+/* the lifted row: Signal plate with lamp ink, instead of the lamp plate */
+.list .moving,
+.list .moving:focus {
+  position: relative;
+  z-index: 1;
+  background: var(--signal);
+  color: var(--signal-ink);
+  --text-1: var(--signal-ink);
+  --text-2: var(--signal-2);
+  --text-3: var(--signal-2);
+}
+.hint {
+  margin-top: 14px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--lamp-3);
+}
+
+/* ---------- boot: lamp warm-up (plane, then its words, then the list). Opacity only, once per app start ---------- */
+@keyframes lampOn {
+  from {
+    opacity: 0;
+  }
+}
+.warm .plane {
+  animation: lampOn 600ms var(--ease-standard) both;
+}
+.warm .planeWords {
+  animation: lampOn 360ms var(--ease-standard) 360ms both;
+}
+.warm .main {
+  animation: lampOn 360ms var(--ease-standard) 440ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .warm .plane,
+  .warm .planeWords,
+  .warm .main {
+    animation: none;
+  }
+}
+:global(html[data-motion='reduced']) .warm .plane,
+:global(html[data-motion='reduced']) .warm .planeWords,
+:global(html[data-motion='reduced']) .warm .main {
+  animation: none;
+}

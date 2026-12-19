@@ -1,0 +1,107 @@
+{
+  "comment": "File ownership for Wave 2. A path ending in / owns the whole folder. Edit ONLY your seam's paths. 'spine' = Wave 1 / Wave 3 integration.",
+  "seams": {
+    "spine": {
+      "name": "Spine & design system (Wave 1 → Wave 3 integration)",
+      "routes": [
+        "home"
+      ],
+      "owns": [
+        "package.json",
+        "package-lock.json",
+        "vite.config.ts",
+        "tsconfig.json",
+        "index.html",
+        "seams.json",
+        "README.md",
+        ".gitignore",
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/vite-env.d.ts",
+        "src/os/store.ts",
+        "src/os/router.ts",
+        "src/os/routes.tsx",
+        "src/os/back.ts",
+        "src/os/input.ts",
+        "src/os/perf.ts",
+        "src/os/time.ts",
+        "src/os/Stage.tsx",
+        "src/os/shell.module.css",
+        "src/os/focus/",
+        "src/design/tokens.css",
+        "src/design/global.css",
+        "src/design/motion.ts",
+        "src/design/ThemeController.tsx",
+        "src/design/fonts/",
+        "src/ui/",
+        "scripts/screenshot.mjs",
+        "scripts/verify.mjs"
+      ]
+    },
+    "home": {
+      "name": "1 · Home experience + animated background",
+      "routes": [
+        "home"
+      ],
+      "owns": [
+        "src/features/home/"
+      ]
+    },
+    "apps": {
+      "name": "2 · Apps hub, YouTube/Netflix, search",
+      "routes": [
+        "apps",
+        "search"
+      ],
+      "owns": [
+        "src/features/apps/",
+        "src/os/apps/"
+      ]
+    },
+    "mirror": {
+      "name": "3 · Mirroring hub (ScreenCast/AirPlay/Cast)",
+      "routes": [
+        "mirror"
+      ],
+      "owns": [
+        "src/features/mirror/"
+      ]
+    },
+    "ambient": {
+      "name": "4 · Ambient mode/screensaver + widgets",
+      "routes": [
+        "ambient",
+        "home"
+      ],
+      "owns": [
+        "src/features/ambient/",
+        "src/features/widgets/"
+      ]
+    },
+    "settings": {
+      "name": "5 · Settings, quick settings, onboarding, personalization",
+      "routes": [
+        "settings",
+        "onboarding"
+      ],
+      "owns": [
+        "src/features/settings/",
+        "src/features/onboarding/",
+        "src/design/themes.ts"
+      ]
+    },
+    "shell": {
+      "name": "6 · Android shell, bridge, APK build/signing, ADB toolkit",
+      "routes": [
+        "home"
+      ],
+      "owns": [
+        "android/",
+        "toolkit/",
+        "src/os/bridge/",
+        "src/os/device/",
+        "scripts/android-build.sh"
+      ]
+    }
+  }
+}

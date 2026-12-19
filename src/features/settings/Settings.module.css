@@ -1,0 +1,640 @@
+/* Settings, art direction v2 ("Throw"). Section words on the left, one column of rows on the black wall beside it.
+   Rows have no background at rest; the lamp plate is the only focus. Previews (themes, ambient styles) are objects
+   and take the lit frame instead. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  column-gap: 56px;
+  padding: 40px var(--safe-x) 104px;
+}
+
+/* ---------- section words ---------- */
+.railWrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.railTitle {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  color: var(--text-2);
+  padding: 8px 0 0 14px;
+  margin-bottom: 32px;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.railSlot {
+  display: block;
+}
+.railItem {
+  color: var(--text-3);
+}
+.railOn {
+  color: var(--text-1);
+}
+
+/* ---------- content column ---------- */
+.paneWrap {
+  position: relative;
+  min-height: 0;
+  margin-right: calc(var(--safe-x) * -1);
+}
+.pane {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.pane::-webkit-scrollbar {
+  display: none;
+}
+.paneInner {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 800px;
+  padding: 0 12px 48px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px;
+}
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+.sectionLede {
+  max-width: 640px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 0 14px;
+}
+.groupTitle {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--text-2);
+}
+.groupHint {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.groupBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- rows (ListRow md and @/ui row) ---------- */
+.row {
+  min-height: 60px;
+}
+.rowValue {
+  display: block;
+  max-width: 280px;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rowTrail {
+  display: block;
+  color: var(--text-3);
+}
+
+/* choices are words; the chosen one sits on a Signal fill */
+.choiceRow {
+  cursor: default;
+}
+.segments {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.segment {
+  min-width: 48px;
+  height: 38px;
+  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-3);
+  cursor: pointer;
+}
+.segmentOn {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+/* ---------- theme and ambient previews ---------- */
+.themeRow,
+.styleRow {
+  display: grid;
+  grid-template-columns: repeat(3, 236px);
+  gap: 28px;
+  padding: 10px 14px 0;
+}
+.themeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.themeFrame {
+  display: block;
+  border-radius: var(--r-plate);
+}
+.themeCardText {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.themeCardName {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+}
+.inUse {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+.styleBlurb {
+  margin-top: -8px;
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+/* ambient style miniatures: flat shapes in the theme's Signal and lamp, like the real ones */
+.styleArt {
+  position: relative;
+  display: block;
+  width: 236px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-plate);
+  overflow: hidden;
+  background: var(--wall);
+  box-shadow: inset 0 0 0 1px var(--stroke-1);
+}
+.styleArt:focus {
+  box-shadow: var(--focus-ring);
+}
+.styleBeam {
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  clip-path: polygon(0 18%, 0 52%, 100% 100%, 100% 0);
+  opacity: 0.55;
+}
+.styleBeamTime {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: var(--fw-light);
+  color: var(--lamp-2);
+  font-variant-numeric: tabular-nums;
+}
+.styleBeamTime small,
+.styleClock small {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  margin-left: 3px;
+  font-weight: var(--fw-medium);
+}
+.style-clock {
+  display: grid;
+  place-items: center;
+}
+.styleClock {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: var(--fw-light);
+  letter-spacing: var(--tracking-display);
+  color: var(--lamp-3);
+  font-variant-numeric: tabular-nums;
+}
+.styleFilm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 58%;
+  transform: translateY(-50%);
+  background: var(--ash-3);
+}
+.styleFilmSky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62%;
+  background: var(--signal);
+}
+/* ---------- favorites: add dialog tiles (brand art is an object, so it takes the lit frame) ---------- */
+.favTile {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 168px;
+  text-align: left;
+  border-radius: var(--r-md);
+}
+.favArt {
+  width: 168px !important;
+  height: 94px !important;
+  border-radius: var(--r-plate);
+}
+.favTile:focus .favArt {
+  box-shadow: var(--focus-ring);
+}
+.favFeature {
+  display: grid;
+  place-items: center;
+  background: var(--ash-2);
+  color: var(--lamp-2);
+}
+.favLabel {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.favTile:focus .favLabel {
+  color: var(--text-1);
+}
+
+/* ---------- dialogs ---------- */
+.dialog {
+  background: var(--ash-1);
+}
+.dialog > div {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.dialogHead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.dialogTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+}
+.dialogSub {
+  margin-top: 6px;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+.dialogActions,
+.dialogFoot {
+  display: flex;
+  gap: 12px;
+}
+.dialogFoot {
+  justify-content: space-between;
+  padding-top: 12px;
+}
+.addGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 168px);
+  gap: 20px 14px;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  margin: -8px;
+  padding: 8px;
+}
+
+/* ---------- projector ---------- */
+.projRow {
+  min-height: 76px;
+}
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 14px 0;
+}
+.tip {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 16px;
+}
+.tipTitle {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+}
+.tipBody {
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+/* ---------- status / about: facts on the wall, no panels ---------- */
+.statusPanel,
+.homePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 14px;
+}
+.homePanel {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+.homePanelText {
+  flex: 1;
+  min-width: 0;
+}
+.statusMain {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.statusTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+}
+.statusSub {
+  margin-top: 4px;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+.statusIconOk {
+  flex: none;
+  color: var(--ok);
+}
+.statusIconOff {
+  flex: none;
+  color: var(--warn);
+}
+.statusIconAccent {
+  flex: none;
+  color: var(--lamp-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.aboutGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+  padding: 4px 14px 0;
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.factLabel {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.factValue {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.factSub {
+  margin-top: 8px;
+}
+.meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--ash);
+  overflow: hidden;
+}
+.meterFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: var(--lamp-2);
+}
+.meterWarn {
+  background: var(--warn);
+}
+.aboutRows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+}
+.pictureFacts {
+  padding: 8px 14px 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.sheetStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+.sheetNote {
+  margin-top: 6px;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.sheetRows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -14px;
+}
+
+/* ---------- fit guides (stage corners while adjusting overscan) ---------- */
+.fitGuides {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+}
+.fitGuides i {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 0 solid var(--lamp);
+}
+.fitTL {
+  top: 0;
+  left: 0;
+  border-top-width: 4px !important;
+  border-left-width: 4px !important;
+}
+.fitTR {
+  top: 0;
+  right: 0;
+  border-top-width: 4px !important;
+  border-right-width: 4px !important;
+}
+.fitBL {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 4px !important;
+  border-left-width: 4px !important;
+}
+.fitBR {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 4px !important;
+  border-right-width: 4px !important;
+}
+
+/* ---------- remote (QR lives on a lamp square; Tailscale link carries the Signal tag) ---------- */
+.remoteWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.remoteStatus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+.remoteStatusTitle {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+}
+.remoteStatusMeta {
+  margin-left: auto;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.remoteCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 0 14px;
+}
+.qrSquare {
+  flex: none;
+  padding: 14px;
+  border-radius: var(--r-plate);
+  background: var(--lamp);
+  line-height: 0;
+}
+.qrSquare svg {
+  display: block;
+}
+.remoteText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 2px;
+}
+.remoteLead {
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--text-1);
+}
+.remoteLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.remoteLink {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.remoteLinkHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.remoteTag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  color: var(--text-3);
+}
+.remoteTagPrimary {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+.remoteLinkNote {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.remoteUrl {
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  user-select: text;
+}
+.remoteUrlQuiet {
+  color: var(--text-3);
+}
+.remoteNote {
+  padding: 0 14px;
+  max-width: 700px;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.remoteNotice {
+  padding: 0 14px;
+  max-width: 680px;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--text-2);
+}

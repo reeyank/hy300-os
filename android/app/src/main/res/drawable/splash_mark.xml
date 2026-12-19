@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Intentionally empty: the Android 12+ system splash is plain black, then the web app paints its own boot. -->
+    <path android:pathData="M0,0h1v1h-1z" android:fillColor="#00000000" />
+</vector>

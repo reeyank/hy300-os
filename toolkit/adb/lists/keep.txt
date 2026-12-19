@@ -1,0 +1,38 @@
+# PROTECTED: debloat.sh refuses to touch anything matching these, even if a list asks for it.
+# Exact package names, or regex patterns (prefix ~) matched against the package name.
+# Rule: never disable what powers a built-in feature: ScreenCast/AirPlay/Miracast/DLNA, HDMI/USB input, keystone,
+# focus, rotation, Wi-Fi/BT, audio, remote, WebView, Settings, Play Store, YouTube/Netflix, the stock launcher.
+
+# HY300 OS itself
+app.hy300.os
+
+# Android core
+android
+~^com\.android\.(systemui|shell|phone|bluetooth|externalstorage|documentsui|packageinstaller|permissioncontroller|proxyhandler|location\.fused|keychain|wallpaperbackup|se|nfc|networkstack.*|providers\..*|server\..*|media.*|tethering.*|captiveportallogin|cellbroadcast.*|vpndialogs|printspooler|sharedstoragebackup|storagemanager|tv\..*)$
+~(webview|settings|setup|inputmethod|keyboard|launcher|bluetooth|wifi|audio)
+
+# Google services, store and the big streaming apps
+~^com\.google\.android\.(gms|gsf|tts|tvlauncher|apps\.tv\..*|leanbacklauncher.*|youtube.*|katniss|tv\..*)$
+com.android.vending
+~(youtube|netflix|amazon|disney|spotify|plex|kodi)
+
+# Projector hardware: keystone, focus, rotation, power dialog, remote
+com.htc.magcubicos
+com.htc.luminaos
+com.htc.htcsettings
+com.htc.expandsdk
+com.htc.closedialog
+com.hysd.vafocus
+com.htc.htcbluetoothremotecontrol
+com.htc.btremote.receiver
+~(keystone|tcorrection|correction|focus|closedialog|remote|tvvolume|awmanager)
+
+# HDMI / USB input and media
+~^com\.softwinner\.(vis|awsource|awlivetv|tvd|TvdFileManager|TvdVideo|awmanager|tvvolume|tcorrection|miracastReceiver|.*input.*|.*hdmi.*)$
+~(hdmi|tvinput|livetv|awsource|explorer|filemanager)
+com.hisilicon.explorer
+
+# Built-in ScreenCast (AirPlay / Miracast / DLNA)
+com.htc.samescreen
+com.android.toofifi
+~(mphotool|samescreen|miracast|airplay|dlna|eshare|hpplay|waxrain|airscreen|cast|mirror)

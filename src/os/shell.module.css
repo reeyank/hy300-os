@@ -1,0 +1,41 @@
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg-0);
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-screen);
+  animation: screenIn var(--dur-2) var(--ease-standard);
+}
+.dockWrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  z-index: var(--z-dock);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.dockWrap > * {
+  pointer-events: auto;
+}
+/* Screen change is a short crossfade: the wall does not move, only what is lit changes. */
+@keyframes screenIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+}

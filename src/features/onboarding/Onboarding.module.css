@@ -1,0 +1,113 @@
+/* First run, v2 "Throw". Black wall, one line per step in Throw Display, one primary action. The welcome step
+   shows lamp corner marks at the stage edge: a functional check that the picture is sharp and nothing is cut off. */
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: 48px 96px 64px;
+  display: flex;
+  flex-direction: column;
+  background: var(--wall);
+}
+.count {
+  min-height: 22px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: stepIn var(--dur-2) var(--ease-standard);
+}
+@keyframes stepIn {
+  from {
+    opacity: 0;
+  }
+}
+.line {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.05;
+  color: var(--text-1);
+}
+.body {
+  max-width: 660px;
+  margin-top: 20px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.themes {
+  display: flex;
+  gap: 32px;
+  margin-top: 36px;
+  padding: 6px;
+  margin-left: -6px;
+}
+.theme {
+  display: flex;
+  flex-direction: column;
+}
+.themeFrame {
+  display: block;
+  border-radius: var(--r-plate);
+}
+.themeName {
+  margin-top: 14px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+}
+.themeTag {
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.frame i {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 0 solid var(--lamp-2);
+}
+.tl {
+  top: 0;
+  left: 0;
+  border-top-width: 3px !important;
+  border-left-width: 3px !important;
+}
+.tr {
+  top: 0;
+  right: 0;
+  border-top-width: 3px !important;
+  border-right-width: 3px !important;
+}
+.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 3px !important;
+  border-left-width: 3px !important;
+}
+.br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 3px !important;
+  border-right-width: 3px !important;
+}
+

@@ -1,0 +1,140 @@
+@import './tokens.css';
+
+/* Fonts are bundled locally (latin subsets only). Never load fonts from the network. See fonts/LICENSE.txt. */
+@font-face {
+  font-family: 'Throw Display';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/throw-display-latin-wght.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./fonts/atkinson-hyperlegible-next-latin-wght.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-regular);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: lining-nums;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+:focus {
+  outline: none;
+}
+
+/* ---------- focus ----------
+   Focus is light: the focused thing is the brightest object on the wall. D-pad moves happen hundreds of times a
+   day, so the focus visual itself never animates. Only press feedback and lift (poster tiles) use transforms.
+   Text-like targets use the lamp plate (uiStyles.plate or the @/ui components, focusStyle="none");
+   media and brand tiles use "ring" (a lit frame) or "lift" (lit frame + slight raise). */
+[data-focusable] {
+  outline: none;
+  transition: transform var(--dur-1) var(--ease-standard);
+}
+
+[data-focusable]:active {
+  transform: scale(var(--press-scale));
+}
+
+[data-focusable][data-focus-style='ring']:focus {
+  box-shadow: var(--focus-ring);
+}
+
+[data-focusable][data-focus-style='lift']:focus {
+  box-shadow: var(--focus-ring);
+  transform: scale(var(--focus-scale));
+}
+
+[data-focusable][data-focus-style='lift']:focus:active {
+  transform: scale(calc(var(--focus-scale) * var(--press-scale)));
+}
+
+[data-focusable][data-disabled='true'] {
+  opacity: 0.4;
+}
+
+html[data-pointer='hidden'] * {
+  cursor: none !important;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* the projector's voice: time, big words, titles */
+.display {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+

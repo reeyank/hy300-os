@@ -1,0 +1,12 @@
+# Profile "security" (debloat.sh default). Firmware malware, silent installers and the update channels that can
+# reinstall them, as documented for the HY300 Pro family (see toolkit/README.md#sources). None of these power a
+# built-in feature. Packages that are not on the unit are skipped. Disable only (pm disable-user), always reversible.
+com.hotack.screensaversdk   # 2026 H726 payload: system UID, silent installs, changes protected settings
+com.hotack.silentsdk        # H713 dropper, residential-proxy enrolment
+com.hotack.writesn          # H713 device-ID writer
+com.htc.storeos             # silent app installer that polls its server every few seconds
+com.hy.storeos              # same installer on the com.hy.* firmware variant (self-updates when online)
+com.htc.htcotaupdate        # vendor OTA over plain HTTP: reinstall path for the above
+com.hy.hyotaupdate          # vendor OTA on the com.hy.* variant
+com.htc.eventuploadservice  # H713 telemetry uploader
+com.htc.screensaver         # host for the payload SDK; HY300 OS has its own ambient mode

@@ -1,0 +1,87 @@
+name: Bug report
+description: Report something that does not work on the projector, the remote, or in the build.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include secrets or private data: Wi-Fi passwords, remote tokens, signing keys or keystores, personal IP addresses, or photos of your room.
+        For security vulnerabilities, use [private vulnerability reporting](https://github.com/reeyank/hy300-os/security/advisories/new) instead of a public issue.
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where did it happen?
+      options:
+        - HY300 Pro projector (HY300 OS home screen)
+        - HY300 Pro projector (HY300 Remote in a browser or phone)
+        - Web preview (npm run dev in a browser)
+        - Android build or CI
+        - Other HY300 model or projector
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HY300 OS version
+      description: Settings → System → About this projector shows the version and versionCode. For the remote, the same version is on the projector.
+      placeholder: "Example: 0.6.0 (versionCode 10)"
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options:
+        - Hosted APK or in-app Software update (OTA)
+        - Built from source with scripts/android-build.sh
+        - Not installed yet (preview or build issue)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Home screen
+        - Apps, search or favorites
+        - Settings and in-OS system screens
+        - HY300 Remote
+        - Software update (OTA)
+        - Power controls (Shut off / Power on)
+        - Mirror and ScreenCast
+        - Boot and home screen
+        - Build, toolkit or CI
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include the exact on-screen message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The D-pad or remote presses from a known screen, or the command you ran. Redact IP addresses and tokens.
+      placeholder: |
+        1. Open Settings → System
+        2. Select ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Optional. adb logcat filtered by Hy300OS, dumpsys output, or a screenshot of the projector screen. Remove private data first.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy checklist
+      options:
+        - label: I removed tokens, passwords, Wi-Fi credentials, signing keys, personal IP addresses, and private photos.
+          required: true
+        - label: This is not a security vulnerability (I will report those privately per SECURITY.md).
+          required: true

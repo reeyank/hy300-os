@@ -1,0 +1,233 @@
+/* Remote-triggered overlays: an announcement on the Signal plane and a full-wall photo. Both sit above every
+   other layer in the 1280x720 stage and dismiss on any key / BACK. Motion is opacity only (plus the photo's slow
+   transform drift), so reduced motion turns it off through the shared tokens. */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  animation: remoteFade var(--dur-3) var(--ease-standard) both;
+}
+
+@keyframes remoteFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.announce {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px 64px 88px;
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.announceText {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.04;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.announce[data-size='xl'] .announceText {
+  font-size: 128px;
+  font-weight: 400;
+  letter-spacing: var(--tracking-display);
+}
+.announce[data-size='lg'] .announceText {
+  font-size: 84px;
+}
+.announce[data-size='md'] .announceText {
+  font-size: 60px;
+}
+.announce[data-size='sm'] .announceText {
+  font-size: 44px;
+  line-height: 1.12;
+}
+
+.announceHint {
+  position: absolute;
+  left: 64px;
+  bottom: 36px;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--signal-2);
+}
+
+.photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--wall);
+}
+
+.photoImg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  animation: photoDrift 52s ease-in-out infinite alternate;
+}
+
+@keyframes photoDrift {
+  from {
+    transform: scale(1.035) translate3d(-0.7%, -0.4%, 0);
+  }
+  to {
+    transform: scale(1.065) translate3d(0.7%, 0.4%, 0);
+  }
+}
+
+html[data-motion='reduced'] .photoImg {
+  animation: none;
+  will-change: auto;
+}
+
+.photoError {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: var(--tracking-tight);
+  color: var(--lamp-2);
+  padding: 0 64px;
+  text-align: center;
+}
+
+/* ---------- connect with your phone: big QR on the true black wall ---------- */
+.connectScope {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+}
+.connect {
+  position: absolute;
+  inset: 0;
+  padding: 48px 64px 72px;
+  display: flex;
+  align-items: center;
+  background: var(--wall);
+  color: var(--lamp);
+  animation: remoteFade var(--dur-3) var(--ease-standard) both;
+}
+html[data-motion='reduced'] .connect {
+  animation: none;
+}
+.connectGrid {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  column-gap: 64px;
+  align-items: center;
+  width: 100%;
+}
+.connectQrSquare {
+  width: 400px;
+  height: 400px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-plate);
+  background: var(--lamp);
+  line-height: 0;
+}
+.connectQrSquare svg {
+  display: block;
+}
+.connectWords,
+.connectState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.connectState {
+  max-width: 760px;
+}
+.connectDevice {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  color: var(--lamp-2);
+}
+.connectLead {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 50px;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.06;
+  color: var(--lamp);
+}
+.connectSub {
+  margin-top: 16px;
+  max-width: 580px;
+  font-family: var(--font-ui);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--lamp-2);
+}
+.connectState .connectSub {
+  max-width: 680px;
+}
+.connectTag {
+  margin-top: 24px;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.connectUrl {
+  margin-top: 12px;
+  max-width: 600px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--lamp-3);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  user-select: text;
+}
+.connectNote {
+  margin-top: 12px;
+  max-width: 520px;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--lamp-3);
+}
+.connectClose {
+  margin-top: 28px;
+}
+.connectHint {
+  position: absolute;
+  left: 64px;
+  bottom: 36px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--lamp-3);
+}

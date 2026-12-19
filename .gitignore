@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.out/
+*.tsbuildinfo
+.DS_Store
+# android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+android/.idea/
+*.iml
+# signing
+*.jks
+*.keystore
+keystore.properties
+# toolkit runtime output
+toolkit/out/

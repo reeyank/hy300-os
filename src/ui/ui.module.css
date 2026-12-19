@@ -1,0 +1,580 @@
+/* @/ui, art direction v2 ("Throw"). Solid surfaces, no glass, no glow, no pills.
+   Focus = the lamp plate (light background, black ink) for anything made of words;
+   media/brand tiles use the lit frame (--focus-ring) via focusStyle ring/lift. */
+
+/* ---------- screen scaffold ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: var(--safe-y) var(--safe-x) 120px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-7);
+}
+
+/* ---------- the lamp plate (focus for text-like targets) ----------
+   Apply uiStyles.plate to any Focusable with focusStyle="none". Inside a focused plate the text variables flip, so
+   children that use var(--text-1/2/3) stay readable without extra rules. */
+.plate {
+  border-radius: var(--r-plate);
+  color: var(--text-1);
+}
+.plate:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+  --text-1: var(--plate-ink);
+  --text-2: var(--plate-ink-2);
+  --text-3: var(--plate-ink-2);
+}
+
+/* ---------- planes (large flat fields; never cards) ---------- */
+.plane {
+  position: relative;
+  background: var(--signal);
+  color: var(--signal-ink);
+  --text-1: var(--signal-ink);
+  --text-2: var(--signal-2);
+  --text-3: var(--signal-2);
+}
+.plane-ash {
+  background: var(--ash-1);
+  color: var(--lamp);
+  --text-1: var(--lamp);
+  --text-2: var(--lamp-2);
+  --text-3: var(--lamp-3);
+}
+
+/* ---------- surfaces (GlassCard keeps its name; it is solid now) ---------- */
+.glass {
+  position: relative;
+  background: var(--ash-1);
+  color: var(--text-1);
+}
+.tone-default {
+}
+.tone-raised {
+  background: var(--ash-2);
+}
+.tone-accent {
+  background: var(--signal);
+  color: var(--signal-ink);
+  --text-1: var(--signal-ink);
+  --text-2: var(--signal-2);
+  --text-3: var(--signal-2);
+}
+.tone-solid {
+  background: var(--ash-2);
+}
+.pad-none { padding: 0; }
+.pad-sm { padding: var(--sp-3); }
+.pad-md { padding: var(--sp-5); }
+.pad-lg { padding: var(--sp-7); }
+.radius-md { border-radius: var(--r-sm); }
+.radius-lg { border-radius: var(--r-md); }
+.radius-xl { border-radius: var(--r-xl); }
+
+/* ---------- list rows: the big-word list and control rows ---------- */
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  border-radius: var(--r-plate);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.listRow:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+  --text-1: var(--plate-ink);
+  --text-2: var(--plate-ink-2);
+  --text-3: var(--plate-ink-2);
+}
+.lr-lg {
+  height: 64px;
+  padding: 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+.lr-md {
+  min-height: 52px;
+  padding: var(--sp-2) 14px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+  line-height: 1.2;
+}
+.lr-quiet {
+  color: var(--text-3);
+}
+.lrIcon {
+  flex: none;
+  opacity: 0.85;
+}
+.lrText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The display face at line-height 1 has descenders (y, p, g) that reach past the em box. Grow the clip box
+   vertically with padding and offset it with a matching negative margin so row layout is unchanged. */
+.lr-lg .lrText {
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}
+.lrDesc {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.lrMeta {
+  margin-left: auto;
+  padding-left: var(--sp-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.lr-md .lrMeta {
+  color: var(--text-2);
+}
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-plate);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.btn-lg {
+  height: 56px;
+  padding: 0 28px;
+  font-size: var(--fs-body);
+}
+.btn-primary {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+.btn-glass {
+  background: var(--ash-2);
+  color: var(--lamp);
+}
+.btn-ghost {
+  color: var(--text-2);
+}
+.btn-danger {
+  background: var(--ash-2);
+  color: var(--danger);
+}
+.button:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+.btn-danger:focus {
+  background: var(--danger);
+  color: var(--wall);
+}
+
+.iconButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-plate);
+  color: var(--text-1);
+  flex: none;
+}
+.ib-sm { width: 44px; height: 44px; }
+.ib-md { width: 48px; height: 48px; }
+.ib-lg { width: 60px; height: 60px; }
+.ib-glass {
+  background: var(--ash-2);
+}
+.ib-solid {
+  background: var(--ash-3);
+}
+.ib-ghost {
+  color: var(--text-2);
+}
+.iconButton.active {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+.iconButton:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+.ibLabel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--lamp);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.iconButton:focus .ibLabel {
+  opacity: 1;
+}
+
+/* ---------- settings rows (Toggle, Slider; also used by seams via uiStyles.row) ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-plate);
+  text-align: left;
+  color: var(--text-1);
+}
+.row:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+  --text-1: var(--plate-ink);
+  --text-2: var(--plate-ink-2);
+  --text-3: var(--plate-ink-2);
+}
+.rowIcon {
+  color: var(--text-2);
+  flex: none;
+}
+.row:focus .rowIcon {
+  color: var(--plate-ink);
+}
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.rowLabel {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+}
+.rowDesc {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.rowValue {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  min-width: 56px;
+  text-align: right;
+}
+.switchState {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  min-width: 30px;
+  text-align: right;
+}
+.switch {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  background: var(--ash);
+  flex: none;
+  transition: background-color var(--dur-2) var(--ease-standard);
+}
+.switchOn {
+  background: var(--signal);
+}
+.row:focus .switch:not(.switchOn) {
+  background: rgba(0, 0, 0, 0.2);
+}
+.knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-xs);
+  background: var(--lamp-2);
+  transition: transform var(--dur-2) var(--ease-standard);
+}
+.switchOn .knob {
+  background: var(--lamp);
+  transform: translateX(22px);
+}
+.row:focus .switch:not(.switchOn) .knob {
+  background: var(--wall);
+}
+.sliderRow .rowText {
+  gap: var(--sp-2);
+}
+.track {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: var(--r-xs);
+  background: var(--ash);
+  overflow: hidden;
+}
+.row:focus .track {
+  background: rgba(0, 0, 0, 0.2);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: var(--signal);
+  transition: transform var(--dur-1) var(--ease-standard);
+}
+
+/* ---------- status (StatusPill keeps its name; it is plain text with an icon, no capsule) ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.pill svg { color: var(--text-2); }
+.pill-ok svg { color: var(--ok); }
+.pill-warn svg { color: var(--warn); }
+.pill-danger svg { color: var(--danger); }
+.pill-accent {
+  color: var(--text-1);
+}
+.pill-accent svg { color: var(--text-1); }
+
+/* ---------- avatar: a flat Signal square with the profile initial ---------- */
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-plate);
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-display);
+  font-weight: var(--fw-medium);
+  flex: none;
+}
+
+/* ---------- header ---------- */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+}
+/* "eyebrow" stays in the API but renders as a quiet sentence-case line. Prefer not to use it. */
+.eyebrow {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  margin-bottom: var(--sp-2);
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.05;
+}
+.subtitle {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-body);
+  color: var(--text-2);
+}
+.headerActions {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+/* ---------- shelves ---------- */
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0 calc(var(--safe-x) * -1);
+}
+.shelfHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 var(--safe-x);
+}
+.shelfTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+}
+.shelfMeta {
+  font-size: var(--fs-label);
+  color: var(--text-3);
+}
+.shelfTrack {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px var(--safe-x) 12px;
+  scrollbar-width: none;
+}
+.shelfTrack::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- sheet ---------- */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--scrim);
+  display: flex;
+  animation: fade var(--dur-2) var(--ease-standard);
+}
+.sheet {
+  background: var(--ash-1);
+  color: var(--text-1);
+  padding: var(--sp-7);
+}
+/* side panels are the projector's voice: a Signal plane bleeding off the right edge */
+.sheet-right {
+  margin-left: auto;
+  height: 100%;
+  width: 440px;
+  padding: var(--safe-y) var(--sp-8) var(--safe-y) var(--sp-7);
+  background: var(--signal);
+  color: var(--signal-ink);
+  --text-1: var(--signal-ink);
+  --text-2: var(--signal-2);
+  --text-3: var(--signal-2);
+  animation: slideIn var(--dur-3) var(--ease-emphasized);
+}
+.sheet-center {
+  margin: auto;
+  width: 560px;
+  border-radius: var(--r-xl);
+  animation: pop var(--dur-2) var(--ease-standard);
+}
+.sheet-bottom {
+  margin: auto auto 0;
+  width: 720px;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  animation: rise var(--dur-3) var(--ease-emphasized);
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes slideIn { from { transform: translateX(32px); opacity: 0; } }
+@keyframes pop { from { transform: scale(0.98); opacity: 0; } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+
+/* ---------- toast ---------- */
+.toaster {
+  position: absolute;
+  left: 50%;
+  bottom: 112px;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--r-plate);
+  background: var(--ash-2);
+  color: var(--lamp);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  animation: toastIn var(--dur-4) var(--ease-standard);
+}
+@keyframes toastIn { from { transform: translateY(8px); opacity: 0; } }
+
+/* ---------- clock ---------- */
+.clock {
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+  white-space: nowrap;
+}
+.clock-sm {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+}
+.clock-md { font-size: var(--fs-h1); font-weight: var(--fw-regular); }
+.clock-display { font-size: var(--fs-display); }
+.meridiem {
+  font-family: var(--font-ui);
+  font-size: 0.22em;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  margin-left: 0.3em;
+  opacity: 0.8;
+}
+.clock-sm .meridiem {
+  font-size: 1em;
+  margin-left: 0.25em;
+}
+
+/* ---------- dock: quiet words at the bottom right, no capsule ---------- */
+.dock {
+  display: flex;
+  gap: var(--sp-1);
+  margin-left: auto;
+  margin-right: calc(var(--safe-x) - 16px);
+}
+.dockItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--r-plate);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--lamp-3);
+}
+.dockActive {
+  color: var(--lamp);
+}
+.dockItem:focus {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+
+/* ---------- stub ---------- */
+.stubCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  max-width: 720px;
+  color: var(--text-2);
+}
+.stubCard svg {
+  color: var(--text-1);
+  flex: none;
+}

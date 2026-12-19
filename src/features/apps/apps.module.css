@@ -1,0 +1,232 @@
+/* Apps (art direction v2 "Throw"): a word index on the black wall. Categories on the left as ListRow md,
+   YouTube and Netflix first as big rows, then every app as a Throw Display word with its own mark.
+   Brand marks are the only colour; focus is the lamp plate. */
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: var(--safe-y) var(--safe-x) 104px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  column-gap: 48px;
+}
+
+/* ---------- left: title and categories ---------- */
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.title {
+  padding: 0 14px;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  color: var(--lamp);
+}
+.sub {
+  margin-top: 8px;
+  padding: 0 14px;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-snug);
+  color: var(--lamp-3);
+}
+.railList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 28px;
+}
+.cat {
+  min-height: 48px;
+}
+.catSearch {
+  margin-bottom: 12px;
+}
+.catSearch:not(:focus) {
+  color: var(--text-2);
+}
+.catIdle:not(:focus) {
+  color: var(--text-3);
+  font-weight: var(--fw-medium);
+}
+.catIdle:not(:focus) > :last-child {
+  color: var(--text-3);
+}
+.catActive:not(:focus) {
+  color: var(--text-1);
+}
+.catActive > :last-child {
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  margin-top: auto;
+  padding: 0 14px;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-snug);
+  color: var(--lamp-3);
+}
+
+/* ---------- right: the index ---------- */
+.content {
+  position: relative;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar {
+  display: none;
+}
+.canvas {
+  position: relative;
+}
+.block {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+/* YouTube and Netflix: first-class because they come first, set like the home list */
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.leadLabel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.leadMissing:not(:focus) {
+  color: var(--text-3);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 26px 12px 0;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--lamp-2);
+}
+.head h2 {
+  font: inherit;
+}
+.head span {
+  font-weight: var(--fw-medium);
+  color: var(--lamp-3);
+}
+
+.note {
+  padding: 4px 16px;
+}
+.note h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-tight);
+  color: var(--lamp);
+}
+.note p {
+  margin-top: 8px;
+  font-size: var(--fs-label);
+  color: var(--lamp-2);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 8px;
+}
+
+/* ---------- one word in the index ---------- */
+.word {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 12px;
+  min-width: 0;
+  text-align: left;
+  color: var(--text-2);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+.wordMissing:not(:focus) {
+  color: var(--text-3);
+}
+.wordText {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.star {
+  flex: none;
+  color: var(--text-3);
+}
+
+/* ---------- brand mark ---------- */
+.mark {
+  flex: none;
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.markLg {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-plate);
+}
+.markDim {
+  opacity: 0.55;
+}
+:global([data-focusable]:focus) .markDim {
+  opacity: 1;
+}
+
+/* ---------- app menu (Sheet center) ---------- */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+}
+.menuText {
+  min-width: 0;
+}
+.menuTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-tight);
+  color: var(--lamp);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menuDetail {
+  margin-top: 4px;
+  font-size: var(--fs-caption);
+  color: var(--lamp-3);
+}
+.menuActions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

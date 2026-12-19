@@ -1,0 +1,328 @@
+/* Wave 5 system screens, art direction v2 ("Throw"). Machine voice on a 448 px Signal plane flush left, facts and
+   rows on the black wall to the right. Tokens only: no glass, gradients, glows or pills. Focus is the lamp plate. */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  animation: none;
+}
+
+/* ---------- Signal plane (left 448 px) ---------- */
+.plane {
+  display: flex;
+  flex-direction: column;
+  width: var(--plane-w);
+  height: 100%;
+  flex: none;
+  padding: var(--safe-y) 40px var(--safe-y) var(--safe-x);
+}
+.planeTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.planeHero {
+  margin-top: var(--sp-5);
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.planeSub {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.planeHero + .planeSub {
+  margin-top: var(--sp-3);
+}
+.planeFacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-6) 0 0;
+}
+.planeFacts > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+.planeFacts dt {
+  width: 108px;
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.planeFacts dd {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-6) -14px 0;
+}
+.planeNote {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-2);
+  max-width: 340px;
+}
+.planeNoteAfterActions {
+  margin-top: var(--sp-4);
+}
+
+/* storage meter */
+.meter {
+  position: relative;
+  height: 14px;
+  margin-top: var(--sp-5);
+  border-radius: 1px;
+  background: var(--ash);
+  overflow: hidden;
+}
+.meterFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: var(--signal-ink);
+}
+.meterWarn {
+  background: var(--warn);
+}
+.meterUsed {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+
+/* sound plane controls */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-7) -14px 0;
+}
+
+/* ---------- black wall (right) ---------- */
+.right {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-y) var(--safe-x) 26px 64px;
+}
+.rightTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.05;
+  color: var(--text-1);
+}
+.rightHint {
+  margin-top: var(--sp-2);
+  max-width: 620px;
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: var(--sp-5) -14px 0;
+  padding-bottom: var(--sp-2);
+  scrollbar-width: none;
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+.sectionHead {
+  margin: 20px 14px 6px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  color: var(--text-2);
+}
+.sectionHead:first-child {
+  margin-top: 0;
+}
+.quiet {
+  margin-top: var(--sp-5);
+  max-width: 620px;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.quietDim {
+  color: var(--text-3);
+}
+.status {
+  flex: none;
+  min-height: 22px;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+/* outputs list on Sound */
+.outputs {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: var(--sp-7);
+}
+.output {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.outputHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+.outputName {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.outputActive {
+  flex: none;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+.outputDesc {
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+/* ---------- sheets (App details, About details, Bluetooth device) ---------- */
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  width: 100%;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.sheetMark {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-plate);
+  overflow: hidden;
+}
+.sheetTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.sheetSub {
+  margin-top: 4px;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+.factGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4) var(--sp-6);
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.factWide {
+  grid-column: 1 / -1;
+}
+.factLabel {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.factValue {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.factWrap {
+  word-break: break-all;
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-label);
+}
+.sheetActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0 -14px;
+}
+.sheetButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+}
+.detailsNote {
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.detailsBody {
+  gap: var(--sp-4);
+}
+.detailsGrid {
+  gap: 10px var(--sp-6);
+}
+.detailsGrid .factLabel {
+  line-height: 1.2;
+}
+.detailsGrid .factValue {
+  font-size: var(--fs-label);
+  line-height: 1.25;
+}
+.detailsGrid .factWrap {
+  font-size: var(--fs-caption);
+  line-height: 1.3;
+}

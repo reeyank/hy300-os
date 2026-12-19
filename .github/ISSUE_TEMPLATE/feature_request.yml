@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest an improvement for the launcher, the remote, the toolkit, or the docs.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Home screen
+        - Apps, search or favorites
+        - Settings and in-OS system screens
+        - HY300 Remote
+        - Software update (OTA)
+        - Power controls (Shut off / Power on)
+        - Mirror and ScreenCast
+        - Toolkit and build scripts
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do on the projector, and what is missing or awkward today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the change you would like and any alternatives you considered.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and device notes
+      description: Note anything that depends on the HY300 Pro hardware (D-pad input, 1280×720 panel, 1 GB RAM), stock features that must keep working (keystone, focus, ScreenCast, HDMI, Wi-Fi, Bluetooth), or a new dependency.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I included no tokens, passwords, Wi-Fi credentials, signing keys, or personal IP addresses.
+          required: true

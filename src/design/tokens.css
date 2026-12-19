@@ -1,0 +1,163 @@
+/* HY300 OS design tokens: art direction v2, "Throw".
+   A projector puts light on a wall in a dark room. The wall stays unlit (true black); lamp-white is for what you
+   read or pick; one Signal color is the projector's own voice. Focus is the brightest thing on the wall.
+   Design overview: docs/architecture.md
+   Design canvas = 1280x720 CSS px (the HY300 Pro's native panel). Never size things in vw/vh.
+
+   Themes (seam 5, src/design/themes.ts) write --theme-* variables onto <html>; everything below falls back to the
+   default "Signal" theme. The legacy theme variables (--accent*, --aurora-*, --bg-tint) are locked to v2 values with
+   !important so the old aurora/glow look cannot leak back through inline theme styles. */
+:root {
+  /* ---- v2 palette ---- */
+  --wall: #000000; /* the unlit wall. Real black, never a tinted near-black */
+  --lamp: var(--theme-lamp, #f0e9dd); /* warm lamp white: primary text and the focus plate */
+  --lamp-2: var(--theme-lamp-2, #a9a196); /* dimmed lamp: secondary text */
+  --lamp-3: var(--theme-lamp-3, #7c756c); /* low lamp: tertiary text, meta, inactive nav (4.6:1 on wall) */
+  --ash: #34312d; /* unlit structure: tracks, outlines, disabled */
+  --ash-1: #121110; /* barely-lit surface (sheets, inputs) */
+  --ash-2: #1c1a18;
+  --ash-3: #282623;
+  --signal: var(--theme-signal, #1d2ebd); /* the projector's own blue, from its no-signal screen */
+  --signal-2: var(--theme-signal-2, #c0c6f0); /* secondary text on a Signal plane */
+  --signal-ink: var(--theme-signal-ink, #f0e9dd); /* primary text on a Signal plane */
+  --plate: var(--lamp); /* focus plate */
+  --plate-ink: var(--wall); /* text on the focus plate */
+  --plate-ink-2: #4a4540; /* secondary text on the focus plate */
+
+  /* ---- surfaces (legacy names, now solid: no translucency, no glass) ---- */
+  --bg-0: var(--wall);
+  --bg-1: #0b0a0a;
+  --bg-2: var(--ash-1);
+  --surface-1: var(--ash-1);
+  --surface-2: var(--ash-2);
+  --surface-3: var(--ash-3);
+  --surface-solid: var(--ash-1);
+  --stroke-1: #23211e;
+  --stroke-2: var(--ash);
+  --stroke-hi: var(--lamp-2);
+  --scrim: rgba(0, 0, 0, 0.74);
+
+  /* ---- text ---- */
+  --text-1: var(--lamp);
+  --text-2: var(--lamp-2);
+  --text-3: var(--lamp-3);
+  --text-inverse: var(--wall);
+
+  /* ---- semantic (solid, used for icons and short words, never as glows) ---- */
+  --ok: #7fd394;
+  --warn: #f2b544;
+  --danger: #ff6b57;
+  --info: #9aa6ff;
+
+  /* ---- legacy theme variables, locked to v2 ----
+     Old code used --accent for focus, highlights and toggles, often as text on black. In v2 that job belongs to the
+     lamp (focus = lit), so --accent maps to lamp/wall, never to Signal (a deep blue that is unreadable as text on
+     black). New code uses --signal / --lamp directly. */
+  --accent: var(--lamp) !important;
+  --accent-2: var(--lamp-2) !important;
+  --accent-3: var(--lamp-2) !important;
+  --accent-ink: var(--wall) !important;
+  --accent-soft: rgba(240, 233, 221, 0.16) !important;
+  --accent-glow: transparent !important;
+  --aurora-1: #000 !important;
+  --aurora-2: #000 !important;
+  --aurora-3: #000 !important;
+  --aurora-4: #000 !important;
+  --bg-tint: #000 !important;
+
+  /* ---- typography ----
+     Throw Display (a renamed width-110 instance of Anybody, OFL) is the projector's voice: time, big words, titles.
+     Atkinson Hyperlegible Next (OFL) is for reading: drawn for low-vision legibility, which is what a dim, soft,
+     far-away projected wall is. Light-on-black blooms on a projector, so body weights stay at 400-600. */
+  --font-display: 'Throw Display', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-ui: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-caption: 15px; /* floor: nothing smaller, ever */
+  --fs-label: 17px;
+  --fs-body: 19px;
+  --fs-title: 24px;
+  --fs-h2: 32px;
+  --fs-h1: 44px; /* also the big-word list size */
+  --fs-hero: 64px;
+  --fs-display: 128px; /* the home clock */
+  --lh-tight: 1;
+  --lh-snug: 1.2;
+  --lh-body: 1.4;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --tracking-tight: -0.01em;
+  --tracking-display: -0.03em;
+  --tracking-caps: 0; /* no tracked caps anywhere; kept so old references stay valid */
+
+  /* ---- spacing (4px base) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 48px;
+  --sp-9: 64px;
+  --sp-10: 96px;
+
+  /* TV safe area (5% title-safe of 1280x720) */
+  --safe-x: 64px;
+  --safe-y: 36px;
+  /* home split: the Signal plane is the left 448px; content starts at 512px */
+  --plane-w: 448px;
+
+  /* ---- radii: planes 0, plates 6, nothing pill-shaped except switches ---- */
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 6px;
+  --r-xl: 8px;
+  --r-plate: 6px;
+  --r-full: 999px;
+
+  /* ---- elevation: none. Shadows are invisible on a black wall. Zero-size values keep comma lists valid. ---- */
+  --shadow-1: 0 0 0 0 transparent;
+  --shadow-2: 0 0 0 0 transparent;
+  --shadow-3: 0 0 0 0 transparent;
+  --inner-hi: 0 0 0 0 transparent;
+  /* lit frame for media/brand tiles: black gap, then 3px of lamp. No glow. */
+  --focus-ring: 0 0 0 3px var(--wall), 0 0 0 6px var(--lamp);
+
+  /* ---- glass is gone: solid surfaces only, on every perf tier ---- */
+  --glass-bg: var(--ash-1);
+  --glass-bg-strong: var(--ash-2);
+  --glass-blur: none;
+
+  /* ---- motion: focus moves are instant; press, sheets and the boot reveal animate ---- */
+  --dur-1: 90ms; /* press, color */
+  --dur-2: 160ms; /* screen crossfade, toggles */
+  --dur-3: 240ms; /* sheets */
+  --dur-4: 400ms; /* toasts, rare reveals */
+  --dur-boot: 900ms; /* lamp warm-up on first paint */
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out */
+  --ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1); /* drawer */
+  --ease-exit: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
+  --focus-scale: 1.04; /* only for focusStyle "lift" (poster/brand tiles) */
+  --press-scale: 0.97;
+
+  /* ---- layers ---- */
+  --z-bg: 0;
+  --z-screen: 10;
+  --z-dock: 40;
+  --z-overlay: 80;
+  --z-toast: 90;
+}
+
+html[data-motion='reduced'] {
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --dur-3: 0ms;
+  --dur-4: 0ms;
+  --dur-boot: 0ms;
+  --focus-scale: 1;
+  --press-scale: 1;
+}

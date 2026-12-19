@@ -1,0 +1,55 @@
+/* Software update (Settings → System). Throw: facts on the black wall, the lamp plate is the only focus,
+   progress is a line of text — no spinners, bars, gradients or pills. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 4px 14px 18px;
+}
+.icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--lamp-2);
+}
+.iconOk {
+  color: var(--ok);
+}
+.iconWarn {
+  color: var(--warn);
+}
+.iconLamp {
+  color: var(--lamp-2);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  color: var(--text-1);
+}
+.status {
+  margin-top: 4px;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.notes {
+  margin-top: 8px;
+  max-width: 620px;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--text-3);
+}
+.row {
+  min-height: 60px;
+}

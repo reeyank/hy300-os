@@ -1,0 +1,48 @@
+# Security Policy
+
+## Supported versions
+
+Security fixes are made on the latest `main` and included in the next release. The current release is **HY300 OS 0.6.0 (versionCode 10)**, package `app.hy300.os`; the hosted release host at [https://hy300-os-releases.exe.xyz](https://hy300-os-releases.exe.xyz) serves the published signed APKs and manifest for the updater. Builds on the same package and signing key can update in place through the in-app updater once a fixed build is published. HY300 OS 0.6.0 uses a new package id and release signing key, so builds up to 0.5.0 cannot update to it in place (the old app is a separate package) — uninstall the old app and install 0.6.0 fresh.
+
+## Reporting a vulnerability
+
+**Do not open a public issue for a security vulnerability.** Report it privately through GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability** ([github.com/reeyank/hy300-os/security/advisories/new](https://github.com/reeyank/hy300-os/security/advisories/new)).
+
+Never include live remote links or tokens (`?t=...`), Tailscale or LAN addresses of your projector, Wi-Fi SSIDs or passwords, APK signing keystores or passwords, signing keys, personal screenshots, or device dumps that contain any of these. Use the browser mock (`npm run dev`, or `node toolkit/remote/preview.mjs`) and placeholder values (`Home-5G`, `192.168.x.x`, `100.64.0.x`) for reproductions where possible.
+
+Helpful details:
+
+- Summary, impact, and the affected component (web app, Kotlin shell and bridge, `RemoteServer`, `UpdateManager` / `UpdateCore`, power controls, toolkit scripts, release manifest or landing page, or docs).
+- Steps to reproduce against the mock preview or a local build, with placeholder tokens and addresses, plus the version and commit.
+- Suggested fix or mitigation, if you have one.
+
+We will acknowledge reports on a best-effort basis and coordinate a fix and disclosure timeline with you. Please keep the finding private until a fix is released or we agree on disclosure.
+
+## Scope
+
+In scope:
+
+- The Kotlin shell and bridge in `android/`: WebView configuration and asset loading, `window.Hy300Native` exposure, intent and package handling, the update installer flow (`UpdateManager`, `UpdateCore`, `UpdateResultReceiver`), Direct Boot and boot-home handling, and the power controls (`PowerBridge`, `PowerAdminReceiver`, `WakeActivity`).
+- `RemoteServer` and the bundled HY300 Remote page: token generation, storage and constant-time comparison, authentication on every endpoint including the page, request and header limits, command validation, upload sniffing and storage, the photo wall, CSP and headers, and path handling.
+- The web app in `src/`: handling of remote state and commands, the mock bridge boundary, and any place user-supplied text, uploaded images, or URLs reach the UI or the native bridge.
+- Release integrity: the manifest format, HTTPS-only update URLs, SHA-256 verification, the expected signing-certificate check in `scripts/publish-update.sh`, and the hosted release server's serving rules.
+- The toolkit scripts in `toolkit/` and `scripts/` where they handle untrusted device output, network input, or local files, and the repository's defaults (no committed secrets, safe placeholders).
+
+Out of scope:
+
+- Attacks that require physical access to an unlocked projector, a compromised projector, a compromised computer or browser, or an attacker who already holds the remote token (the token is the single credential; see the security model below).
+- Configurations the documentation tells you not to use: port-forwarding the remote port 8787 or ADB port 5555 to the internet, leaving wireless ADB open on an untrusted network, or keeping ADB debugging on with a hostile host connected.
+- Stock Android, the vendor firmware, and Magcubic/Alwtniet built-in apps (including the stock ScreenCast receiver and vendor updater). These are not part of HY300 OS; report issues with them upstream. The stock launcher stays installed as a fallback by design.
+- Missing best-practice headers with no demonstrated impact, automated scanner output without a reproduction, and findings in third-party dependencies without a reproduction in this application (report those upstream, and let us know if an upgrade is needed).
+- Do not run denial-of-service, fuzzing, or resource-exhaustion tests against the hosted release host, and do not test against anyone else's projector, tailnet, or network. Stop once you have confirmed a finding.
+
+## Security model
+
+- **HY300 Remote token and network exposure.** The remote server listens on port 8787 on all interfaces so it can be reached over the home LAN and over Tailscale. On first launch the app generates a 128-bit random token with `SecureRandom`, stores it in app-private `SharedPreferences`, and requires it (`?t=...` or `Authorization: Bearer ...`) for the bundled page and every `/api/*` endpoint, compared in constant time. Clearing app data or reinstalling creates a new token. The server speaks plain HTTP: treat the full link like a password, use it only on your own LAN or a WireGuard tailnet such as Tailscale, and never port-forward 8787 from your router. Anyone on the same LAN or tailnet who has the full link can control the projector, including launching apps and photos or text on the wall. Uploaded photos are validated by magic bytes, saved in app-private storage, pruned to the newest 20, and only displayed from the projector's own loopback `/api/wall/<id>` endpoint; remote image URLs are refused. The served page carries a strict Content-Security-Policy and loads nothing from the internet. Each connection is closed after one request, with 8-second socket timeouts, a 16 KB header cap, a 64 KB command cap, a 12 MB upload cap, and a small worker pool.
+- **Updates and signing.** Release APKs are signed with the HY300 OS release key (certificate `CN=HY300 OS, O=HY300 OS`, certificate SHA-256 `5461e558d23780730236169b9b91dfb75abf622832dca829078a984d4eb0ac73`). Android itself refuses any in-place update not signed with the installed app's key. The updater fetches `https://hy300-os-releases.exe.xyz/latest.json` over HTTPS with connect and read timeouts and a manifest size cap. It only accepts an HTTPS APK URL from the manifest, requires a valid SHA-256 value and a higher `versionCode`, hashes the downloaded APK, and refuses to install if the fingerprint does not match. `REQUEST_INSTALL_PACKAGES` is declared so Android's own package installer shows its confirmation prompt — installing is always the user's final confirmation (the prompt opens with **Cancel** focused; **LEFT** then **OK** accepts). The release host serves only the manifest, versioned APKs, a static landing page and text files from its top level; it never holds source, keystores, passwords or tokens.
+- **Signing keys are never committed.** The release keystore lives outside the repository (by default in `~/.config/hy300-os/signing/`, mode 600 for the keystore and properties file, or wherever `HY300_SIGN_DIR` / `HY300_SIGNING` points). `*.jks`, `*.keystore`, `keystore.properties` and toolkit output are gitignored. Back up your signing folder offline: losing it prevents future in-place updates for builds signed with it, and a leaked key lets someone sign an update your projector would accept. Debug builds and debug-signed APKs are for local testing only and cannot update a release install.
+- **WebView and bridge.** The WebView loads only bundled assets from `appassets.androidplatform.net`, and the network security config allows cleartext only to `127.0.0.1` / `localhost` for the loopback photo wall; all other cleartext is blocked. The web app itself makes no external network requests. Native calls go through the bridge (`window.Hy300Native`, bridge v6), and remote commands are validated on both the Kotlin server side and the TypeScript launcher side before they act. The browser mock implements the same interface so previews never touch a device.
+- **Power controls and device access.** Shut off works by shortening the system screen-off timeout to enter Dreaming/standby while the vendor lamp hook turns the lamp and fan off; a 15-second watchdog restores the original timeout if no Dream starts, and Power on restores the timeout and turns the lamp back on. Shut off needs the `WRITE_SETTINGS` appop that `provision.sh` grants (it is also used for display brightness). Device admin (`PowerAdminReceiver`, force-lock only) is optional and not required by the UI. HY300 OS does not request root. The toolkit's debloat step is a dry run by default, uses an explicit allow-list, never uninstalls, refuses to touch anything on `toolkit/adb/lists/keep.txt` (every built-in feature), writes a restore script before changing anything, and provides `restore.sh` to undo it.
+- **What is not claimed or not included.** There are no accounts, no analytics or telemetry, and no internet access from the web app. There is no per-device pairing, two-factor authentication, or rate limiting on the remote beyond the small worker pool and single-credential token. HTTP between a browser and the projector is protected only by the LAN or by the WireGuard encryption of Tailscale — the server does not terminate TLS itself. The release host is a single small VM with no CDN, staged rollout, or rollback channel. No independent security audit or penetration test has been completed. Older preview builds and debug APKs should not be treated as production-secure.
+
+Details: [README security-relevant design notes](README.md), [docs/updates.md](docs/updates.md), [docs/remote.md](docs/remote.md), and [docs/architecture.md](docs/architecture.md).
