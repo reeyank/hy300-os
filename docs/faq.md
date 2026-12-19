@@ -4,7 +4,7 @@ Short answers to the questions people ask before installing HY300 OS on a projec
 
 ## What is HY300 OS?
 
-HY300 OS is a fast, standalone **home screen (launcher) app** for the Magcubic / Alwtniet **HY300 Pro** projector. It installs as one small Android app (`app.hy300.os`, 433,723 bytes — 434 KB) on top of the projector's stock Android 14 firmware, registers as a HOME app, and gives the projector a dark, remote-first interface designed for the HY300 Pro's 1 GB of RAM and 1280×720 panel. The interface is a Vite + React + TypeScript web app bundled inside a tiny Android WebView shell with Kotlin bridges; the full picture is in [Architecture](architecture.md) and [HY300 OS documentation](index.md).
+HY300 OS is a fast, standalone **home screen (launcher) app** for the Magcubic / Alwtniet **HY300 Pro** projector. It installs as one small Android app (`app.hy300.os`, 439,443 bytes — 439 KB) on top of the projector's stock Android 14 firmware, registers as a HOME app, and gives the projector a dark, remote-first interface designed for the HY300 Pro's 1 GB of RAM and 1280×720 panel. The interface is a Vite + React + TypeScript web app bundled inside a tiny Android WebView shell with Kotlin bridges; the full picture is in [Architecture](architecture.md) and [HY300 OS documentation](index.md).
 
 ## What HY300 OS is not
 
@@ -99,7 +99,7 @@ There is no in-app downgrade button: Android does not accept a lower versionCode
 
 ## Will my projector keep updating in place if I use the hosted APK?
 
-Yes, as long as the installed app and the hosted APK are both signed with the same release key and share the package id `app.hy300.os`. That is the case for the hosted APK and GitHub Releases. HY300 OS 0.6.0 is a new package (`app.hy300.os`) with a new signing key: builds up to 0.5.0 used an older package id, so they cannot update to 0.6.0 in place — uninstall the old app once from Android's app list, install 0.6.0, and from then on updates install in place. If you build your own APK with your own signing key (or a debug build), it cannot install over the hosted app — and the hosted app cannot install over yours — until you uninstall `app.hy300.os` first or change the application id for a fork. Back up your own release key if you publish your own builds; losing it blocks future in-place updates.
+Yes, as long as the installed app and the hosted APK are both signed with the same release key and share the package id `app.hy300.os`. That is the case for the hosted APK and GitHub Releases. HY300 OS 0.6.0 introduced a new package (`app.hy300.os`) with a new signing key: builds up to 0.5.0 used an older package id, so they cannot update to 0.6.x in place — uninstall the old app once from Android's app list, install 0.6.1, and from then on updates install in place. If you build your own APK with your own signing key (or a debug build), it cannot install over the hosted app — and the hosted app cannot install over yours — until you uninstall `app.hy300.os` first or change the application id for a fork. Back up your own release key if you publish your own builds; losing it blocks future in-place updates.
 
 ## Does it replace the stock launcher or disable anything?
 

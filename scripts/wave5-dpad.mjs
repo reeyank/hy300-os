@@ -598,7 +598,7 @@ scenario('10 settings -> system / advanced / details', async () => {
   check('settings system: no stock Android rows in main pane', (await page.locator('[data-focus-id="set-sys-android"]').count()) === 0 && (await page.locator('[data-focus-id="set-sys-stock"]').count()) === 0 && (await page.locator('[aria-label="Opens Android"]').count()) === 0);
   check('settings system: Software update group still renders', await hasText(page, 'Software update'));
   const sysText = await bodyText(page);
-  check('settings system: About facts present', ['Model', 'Magcubic HY300 Pro', 'Hardware', 'sun50iw15p1', 'Android', '14', 'HY300 OS', '0.6.0', 'Screen', '1280 × 720', 'Build', 'PREVIEW', 'Uptime', '2 h 14 min', 'Storage', '3.1 GB free'].every((x) => sysText.includes(norm(x))));
+  check('settings system: About facts present', ['Model', 'Magcubic HY300 Pro', 'Hardware', 'sun50iw15p1', 'Android', '14', 'HY300 OS', '0.6.1', 'Screen', '1280 × 720', 'Build', 'PREVIEW', 'Uptime', '2 h 14 min', 'Storage', '3.1 GB free'].every((x) => sysText.includes(norm(x))));
   await press(page, 'ArrowRight', 160);
   await waitFocus(page, 'set-sys-home');
   const storageRow = await moveTo(page, 'ArrowDown', (id) => id === 'set-sys-storage', 8);

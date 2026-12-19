@@ -1,7 +1,7 @@
 {
   "name": "hy300-os",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "HY300 OS — a fast, standalone home screen and launcher for the Magcubic / Alwtniet HY300 Pro projector.",
   "license": "MIT",
   "author": "HY300 OS contributors",

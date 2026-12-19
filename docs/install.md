@@ -9,7 +9,7 @@ There are two ways to get the app:
 
 Either way, this page walks you from a stock projector to HY300 OS as the home screen.
 
-> **Upgrading from 0.5.0 or earlier?** Those builds used an older package id and signing key, so HY300 OS 0.6.0 is a fresh install that cannot update them in place. Uninstall the old app first from Android's app list (**Settings → System → Advanced → Android app list**) — that removes its settings, favorites and remote token — then follow the steps below and run first-time setup again.
+> **Upgrading from 0.5.0 or earlier?** Those builds used an older package id and signing key, so HY300 OS 0.6.1 is a fresh install that cannot update them in place. Uninstall the old app first from Android's app list (**Settings → System → Advanced → Android app list**) — that removes its settings, favorites and remote token — then follow the steps below and run first-time setup again. Updating from 0.6.0 is in place through Settings → System → Software update and keeps your settings, favorites and remote link.
 
 ## What you need
 
@@ -23,31 +23,31 @@ The toolkit scripts look for `adb` on your `PATH` first, then `~/Library/Android
 
 ## Get the APK
 
-The current release is **HY300 OS v0.6.0 (versionCode 10)**, 434 KB (433,723 bytes).
+The current release is **HY300 OS v0.6.1 (versionCode 11)**, 439 KB (439,443 bytes).
 
 - **Hosted release server:** landing page <https://hy300.reeyan.md/> (the same server also answers at `hy300-os-releases.exe.xyz`)
   - Manifest: <https://hy300-os-releases.exe.xyz/latest.json>
-  - v0.6.0 APK: <https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk>
+  - v0.6.1 APK: <https://hy300-os-releases.exe.xyz/hy300-os-0.6.1.apk>
 - **GitHub Releases:** <https://github.com/reeyank/hy300-os/releases> — each release carries its signed APK and notes.
 
 The manifest's `apk` and `url` fields always name the newest file, so you can script the download if you like:
 
 ```bash
 curl -fsS https://hy300-os-releases.exe.xyz/latest.json
-# → {"versionCode": 10, "versionName": "0.6.0", "apk": "hy300-os-0.6.0.apk",
-#    "url": "https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk",
-#    "sha256": "fe3c24950eb5173fe874ad77a5bca3cc366a525a8d67500649db641eefd66255",
-#    "size": 433723, "publishedAt": "2026-12-19T19:14:07Z", "notes": "..."}
+# → {"versionCode": 11, "versionName": "0.6.1", "apk": "hy300-os-0.6.1.apk",
+#    "url": "https://hy300-os-releases.exe.xyz/hy300-os-0.6.1.apk",
+#    "sha256": "dcd7e091a8109f5ea544f9f580bc0f6725193abe2bb45e417ee170394141867f",
+#    "size": 439443, "publishedAt": "2026-12-19T20:19:12Z", "notes": "..."}
 ```
 
 To check a download yourself, compare its SHA-256 with the manifest's `sha256`:
 
 ```bash
-shasum -a 256 hy300-os-0.6.0.apk     # macOS
-sha256sum hy300-os-0.6.0.apk         # Linux
+shasum -a 256 hy300-os-0.6.1.apk     # macOS
+sha256sum hy300-os-0.6.1.apk         # Linux
 ```
 
-Both should print `fe3c24950eb5173fe874ad77a5bca3cc366a525a8d67500649db641eefd66255`. The hosted APK is signed with the HY300 OS release certificate (`CN=HY300 OS, O=HY300 OS`, certificate SHA-256 `5461e558d23780730236169b9b91dfb75abf622832dca829078a984d4eb0ac73`). Updates install in place only when they are signed with that same key.
+Both should print `dcd7e091a8109f5ea544f9f580bc0f6725193abe2bb45e417ee170394141867f`. The hosted APK is signed with the HY300 OS release certificate (`CN=HY300 OS, O=HY300 OS`, certificate SHA-256 `5461e558d23780730236169b9b91dfb75abf622832dca829078a984d4eb0ac73`). Updates install in place only when they are signed with that same key.
 
 ## 1. Enable debugging on the projector
 
@@ -104,13 +104,13 @@ The toolkit's provisioning script installs the APK, grants the system permission
 From the repo root, with the downloaded APK and your projector's address:
 
 ```bash
-bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.0.apk
+bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.1.apk
 ```
 
 Over a USB cable, omit `--ip`:
 
 ```bash
-bash toolkit/adb/provision.sh --apk ~/Downloads/hy300-os-0.6.0.apk
+bash toolkit/adb/provision.sh --apk ~/Downloads/hy300-os-0.6.1.apk
 ```
 
 Useful flags:
@@ -138,14 +138,14 @@ What `provision.sh` does, in order:
    - App-ops `GET_USAGE_STATS` (per-app sizes in Storage) and `WRITE_SETTINGS` (brightness persistence and Shut off standby).
 
    Each grant is best-effort and prints `Granted`, `Already granted` or `Skipped`; a missing grant never fails the script, and the affected screen offers an Allow row when you open it.
-4. **Turns on the optional power device admin** (`app.hy300.os/.PowerAdminReceiver`, force-lock only). In HY300 OS 0.6.0 this is optional — Shut off and Power on use the `WRITE_SETTINGS` grant, not the admin. Skip it with `--no-power`.
+4. **Turns on the optional power device admin** (`app.hy300.os/.PowerAdminReceiver`, force-lock only). In HY300 OS 0.6.1 this is optional — Shut off and Power on use the `WRITE_SETTINGS` grant, not the admin. Skip it with `--no-power`.
 5. **Makes HY300 OS the home screen:** sets the preferred HOME activity with `cmd package set-home-activity app.hy300.os/.MainActivity`, then makes sure the Android **HOME role** is held by `app.hy300.os` (`cmd role add-role-holder --user 0 android.app.role.HOME app.hy300.os`). The role holder matters at boot: Direct Boot resolves HOME before the user unlocks, and the boot-home fix relies on both. The stock launcher stays installed and enabled as fallback.
 6. **Opens HY300 OS** so the first-run setup appears on the wall.
 
 A dry run first is a good habit:
 
 ```bash
-bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.0.apk --dry-run
+bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.1.apk --dry-run
 ```
 
 ### Option B — manual install with `adb install -r`
@@ -153,7 +153,7 @@ bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.0
 If you prefer to do it by hand, install the APK and make it home:
 
 ```bash
-adb install -r hy300-os-0.6.0.apk
+adb install -r hy300-os-0.6.1.apk
 adb shell cmd package set-home-activity app.hy300.os/.MainActivity
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME app.hy300.os
 ```
@@ -200,7 +200,7 @@ You can also check things directly:
 
 ```bash
 adb shell dumpsys package app.hy300.os | head -30
-# → versionName=0.6.0, versionCode=10, package app.hy300.os
+# → versionName=0.6.1, versionCode=11, package app.hy300.os
 
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1
 # → app.hy300.os/.MainActivity
@@ -280,7 +280,7 @@ Other useful clean-up steps:
 
 - **Uninstall HY300 OS only:** `adb uninstall app.hy300.os` (or `restore.sh --remove-hy300` to switch the home screen back first). Its settings, favorites and remote token are removed with it.
 - **Reset app data without uninstalling:** clear HY300 OS storage from Android's app list (**Settings → System → Advanced → Android app list**, or `adb shell pm clear app.hy300.os`). You get the first-run setup again, and the remote token is regenerated (old remote links stop working). Re-run `bash toolkit/adb/provision.sh --grants-only` afterwards so the in-OS system screens keep working.
-- **Remove the optional device admin:** `adb shell dpm remove-active-admin app.hy300.os/.PowerAdminReceiver`, or uninstall the app. Shut off and Power on keep working; the admin is force-lock only and optional in HY300 OS 0.6.0.
+- **Remove the optional device admin:** `adb shell dpm remove-active-admin app.hy300.os/.PowerAdminReceiver`, or uninstall the app. Shut off and Power on keep working; the admin is force-lock only and optional in HY300 OS 0.6.1.
 - **Turn ADB back off:** on the projector open **Activity Launcher → Development** and switch **Wireless debugging** and **ADB debug** off (and **USB debug** off, so the USB-A port is back in host mode).
 - **If you build and sign releases yourself:** back up `~/.config/hy300-os/signing/`. Losing the release key prevents future builds from updating an installed HY300 OS in place; see [Updates and self-hosting](updates.md).
 

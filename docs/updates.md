@@ -2,20 +2,20 @@
 
 HY300 OS updates itself over Wi‑Fi. No cable, no computer and no ADB pairing are needed on the projector: it checks a release server over HTTPS, downloads the signed build, verifies its SHA-256 fingerprint, and hands it to Android to install in place. This page explains how that works for the person holding the remote, then how the hosted release server is laid out and how to publish or self-host your own builds.
 
-> **Upgrading from 0.5.0 or earlier?** Builds up to 0.5.0 used an older package id and signing key, so HY300 OS 0.6.0 (`app.hy300.os`) cannot update them in place. Uninstall the old app from Android's app list, install `hy300-os-0.6.0.apk` once over ADB, and from 0.6.0 onward updates install in place through the in-app updater.
+> **Upgrading from 0.5.0 or earlier?** Builds up to 0.5.0 used an older package id and signing key, so HY300 OS 0.6.1 (`app.hy300.os`) cannot update them in place. Uninstall the old app from Android's app list, install `hy300-os-0.6.1.apk` once over ADB, and from 0.6.0 onward updates install in place through the in-app updater (0.6.0 → 0.6.1 is a normal in-place update and keeps your data and remote link).
 
 ## Updating on the projector
 
 1. Press **Home**, open **Settings → System**.
 2. Move down to **Software update → Check for updates** and press **OK**.
    - The status line shows **Checking…** while it asks the release server.
-   - If nothing newer exists, it says **HY300 OS 0.6.0 is the latest.** (with your installed version).
+   - If nothing newer exists, it says **HY300 OS 0.6.1 is the latest.** (with your installed version).
    - If a newer version exists, it shows **Version X is ready**, the short release notes and the download size, and focus moves to **Install update**.
 3. Press **OK** on **Install update**. The line counts up **Downloading 42%** — progress is plain words, with no spinner or bar.
 4. When the download finishes and its fingerprint matches, the line says **Installing… the launcher will restart.** Android then shows its own update prompt: *"HY300 OS — Do you want to update this app?"* It opens with **Cancel** focused. Press **Left** to move focus to **Update**, then **OK**.
 5. Android installs the new build in place. After about a second or two of black, HY300 OS reopens on the new version; **Settings → System** and **All details** show the new version number and versionCode.
 
-What survives an in-place update: your settings, favorites, onboarding state, themes, widgets, remote token, the system-access grants (`WRITE_SETTINGS`, `GET_USAGE_STATS`, Wi‑Fi/Bluetooth permissions) and the optional device admin. The remote server restarts with the launcher and comes back on the same token.
+What survives an in-place update: your settings, favorites, onboarding state, themes, widgets, remote token, the system-access grants (`WRITE_SETTINGS`, `GET_USAGE_STATS`, Wi‑Fi/Bluetooth permissions) and the optional device admin. The remote server runs in its own lightweight foreground process and restarts with the update; it comes back on the same token and links.
 
 If anything fails, the screen explains it in plain words — for example "Couldn't check for updates. Check the projector's Wi‑Fi and try again." or "The update file didn't match its fingerprint. Nothing was installed. Try again." — and focus moves to **Try again**. A failed check or install never touches the installed version. It works on any internet connection the projector can reach; Tailscale and ADB are not required.
 
@@ -25,10 +25,10 @@ If anything fails, the screen explains it in plain words — for example "Couldn
 
 - **Landing page:** <https://hy300.reeyan.md/> (the release host also answers at <https://hy300-os-releases.exe.xyz/> for the manifest and APKs)
 - **Manifest:** <https://hy300-os-releases.exe.xyz/latest.json>
-- **APK:** <https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk>
-- **Version:** HY300 OS **0.6.0**, versionCode **10**, package `app.hy300.os`
-- **Size:** 433,723 bytes (434 KB)
-- **SHA-256:** `fe3c24950eb5173fe874ad77a5bca3cc366a525a8d67500649db641eefd66255`
+- **APK:** <https://hy300-os-releases.exe.xyz/hy300-os-0.6.1.apk>
+- **Version:** HY300 OS **0.6.1**, versionCode **11**, package `app.hy300.os`
+- **Size:** 439,443 bytes (439 KB)
+- **SHA-256:** `dcd7e091a8109f5ea544f9f580bc0f6725193abe2bb45e417ee170394141867f`
 - **Published:** 2026-12-19 (exact timestamp in `latest.json`)
 - **Signing certificate:** `CN=HY300 OS, O=HY300 OS`, certificate SHA-256 `5461e558d23780730236169b9b91dfb75abf622832dca829078a984d4eb0ac73`
 - **GitHub Releases:** <https://github.com/reeyank/hy300-os/releases> carries the signed APK and notes for each version.
@@ -39,21 +39,21 @@ The same APK is attached to GitHub Releases and served by the hosted release ser
 
 ```json
 {
-  "versionCode": 10,
-  "versionName": "0.6.0",
-  "apk": "hy300-os-0.6.0.apk",
-  "url": "https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk",
-  "sha256": "fe3c24950eb5173fe874ad77a5bca3cc366a525a8d67500649db641eefd66255",
-  "size": 433723,
-  "publishedAt": "2026-12-19T19:14:07Z",
-  "notes": "HY300 OS 0.6.0. Renamed to HY300 OS and HY300 Remote, with a new app package and release host."
+  "versionCode": 11,
+  "versionName": "0.6.1",
+  "apk": "hy300-os-0.6.1.apk",
+  "url": "https://hy300-os-releases.exe.xyz/hy300-os-0.6.1.apk",
+  "sha256": "dcd7e091a8109f5ea544f9f580bc0f6725193abe2bb45e417ee170394141867f",
+  "size": 439443,
+  "publishedAt": "2026-12-19T20:19:12Z",
+  "notes": "HY300 Remote now stays online while YouTube, Netflix, or another app is open, and even if Android reclaims the launcher process on the 1 GB HY300 Pro. The remote server, power controls, app launching, volume and brightness run in a lightweight foreground service in its own process; Home or a message brings HY300 OS back and runs the queued action. Also fixed the launcher WebView being reclaimed while Home loads. Existing settings, favorites and your remote link keep working; updates install in place from 0.6.0."
 }
 ```
 
 | Field | Type | Meaning |
 |---|---|---|
 | `versionCode` | integer > 0 | Must be higher than the installed app's versionCode for the update to be offered. |
-| `versionName` | string | Display version (for example `0.6.0`), shown in the UI and used in the APK filename. |
+| `versionName` | string | Display version (for example `0.6.1`), shown in the UI and used in the APK filename. |
 | `apk` | string | Filename of the versioned APK on the release host. |
 | `url` | HTTPS URL | Direct download URL for that APK. Must be `https://` with a host; HTTP URLs are refused. |
 | `sha256` | 64 hex characters | SHA-256 of the APK. The download is verified against this before install; a mismatch deletes the file. |
@@ -83,11 +83,11 @@ These steps are for the author and for anyone publishing their own signed builds
 Edit the defaults in `android/app/build.gradle.kts`:
 
 ```kotlin
-versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 10
-versionName = (findProperty("versionName") as String?) ?: "0.6.0"
+versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 11
+versionName = (findProperty("versionName") as String?) ?: "0.6.1"
 ```
 
-Raise `versionCode` by at least 1 (for example 10 → 11) and set `versionName` (for example `0.6.0` → `0.6.1`). Android will not install a build whose versionCode is not higher than the installed one. `publish-update.sh` reads the actual version back from the built APK.
+Raise `versionCode` by at least 1 (for example 11 → 12) and set `versionName` (for example `0.6.1` → `0.6.2`). Android will not install a build whose versionCode is not higher than the installed one. `publish-update.sh` reads the actual version back from the built APK.
 
 ### 2. Sign the release with a consistent key
 
@@ -275,7 +275,7 @@ The release directory is flat and contains only public release files:
 /srv/hy300-os-releases/
 ├── index.html                 # landing page (scripts/hy300-os-releases-index.html)
 ├── latest.json                # manifest the projector reads
-└── hy300-os-0.6.0.apk        # newest versioned APK (older 0.6.x versions are kept alongside)
+└── hy300-os-0.6.1.apk        # newest versioned APK (older 0.6.x versions are kept alongside)
 ```
 
 - `latest.json` must always describe an APK that is already uploaded. The publish script enforces this ordering with a staging folder: upload to `.staging/…tmp.<pid>`, `mv` the APK into place, then `mv` the manifest.
@@ -289,8 +289,8 @@ After publishing, the manifest and APK are publicly verifiable without any auth:
 
 ```bash
 curl -fsS https://your.host/latest.json
-curl -fsSI https://your.host/hy300-os-0.6.0.apk | grep -i content-length
-curl -fsS https://your.host/hy300-os-0.6.0.apk -o /tmp/update.apk
+curl -fsSI https://your.host/hy300-os-0.6.1.apk | grep -i content-length
+curl -fsS https://your.host/hy300-os-0.6.1.apk -o /tmp/update.apk
 shasum -a 256 /tmp/update.apk
 ```
 
@@ -315,7 +315,7 @@ If a new build has a problem:
 - **The manifest is not separately signed.** Trust comes from HTTPS (system certificate validation for the manifest and APK), the SHA-256 check against the manifest before Android sees the file, and Android itself refusing any APK not signed with the same key as the installed app and a higher versionCode.
 - **Signing-key loss is permanent for in-place updates.** Back up your release keystore and properties. If the key is lost, existing installs cannot be updated without uninstalling and reinstalling with a new key.
 - **Android's installer replaces the running app process.** On the projector the sequence is: system prompt → about 1–2 seconds of black while the process restarts → HY300 OS reopens on the new version. The in-app "Updated to X. Restarting…" line is visible in the browser preview, not on the device. Data, grants, settings and the remote token survive.
-- **Builds up to 0.5.0 cannot self-update to 0.6.0.** HY300 OS 0.6.0 uses a new package id (`app.hy300.os`) and release signing key; builds up to 0.5.0 are a different app. Uninstall the old app from Android's app list and install `hy300-os-0.6.0.apk` once over ADB; from 0.6.0 on, in-app updates work normally.
+- **Builds up to 0.5.0 cannot self-update to 0.6.x.** HY300 OS 0.6.0 introduced a new package id (`app.hy300.os`) and release signing key; builds up to 0.5.0 are a different app. Uninstall the old app from Android's app list and install `hy300-os-0.6.1.apk` once over ADB; from 0.6.0 on, in-app updates work normally (0.6.0 → 0.6.1 installs in place).
 - **Size and time limits:** manifest up to 64 KB, APK up to 120 MB, manifest fetch 10 seconds connect/read, APK download 10 seconds connect and 30 seconds read. A too-large APK reports "That update is larger than HY300 OS expects. Nothing was installed."
 - **One public VM for hosting.** `https://hy300-os-releases.exe.xyz` is a single small dedicated VM (1 vCPU, 2 GB RAM, 10 GB disk) serving only the manifest, APKs and landing page. Keep private files off it.
 - **Publishing tools are desktop tools.** `publish-update.sh` runs on macOS/Linux with bash, `ssh`, `curl`, `python3`, `shasum`, JDK 17 and Android build-tools 34.0.0. If your environment lacks `shasum`, install Perl's `Digest::SHA` tooling, adapt the hashing lines, or run the script in an environment that has it (including WSL or a Linux container).

@@ -76,7 +76,7 @@ public class RemoteServerTest {
             m.put("manufacturer", "Magcubic");
             m.put("sdk", 34);
             m.put("release", "14");
-            m.put("appVersion", "0.6.0-test");
+            m.put("appVersion", "0.6.1-test");
             return m;
         }
 

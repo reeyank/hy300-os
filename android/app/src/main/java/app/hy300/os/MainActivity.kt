@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.os.UserManager
+import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
@@ -62,13 +63,19 @@ class MainActivity : Activity() {
     val v5: V5Bridge by lazy { V5Bridge(this) }
 
     /** Bridge v6: standby (short screen timeout → Dreaming → vendor lamp off) and wake (timeout restore + WakeActivity). */
-    val power: PowerBridge by lazy { PowerBridge(this) }
+    val power: PowerBridge by lazy {
+        PowerBridge(
+            this,
+            onEvent = { type, payload -> emit(type, payload) },
+            onStandbyChanged = { RemoteService.notifyPowerChanged(this) },
+        )
+    }
 
-    // HY300 Remote: embedded HTTP server (port 8787) + queued commands for the WebView.
-    private var remote: RemoteServer? = null
-    private var remoteHost: AndroidRemoteHost? = null
+    // HY300 Remote: the HTTP server lives in RemoteService (:remote foreground process). The launcher WebView
+    // receives forwarded commands as intents and publishes its state to a file the service reads.
     @Volatile
     private var remoteStateJson: String? = null
+    private var brightnessReceiver: BroadcastReceiver? = null
     @Volatile
     private var remoteHandlerReady = false
     private val remoteLock = Any()
@@ -83,6 +90,7 @@ class MainActivity : Activity() {
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         setContentView(root)
         enterImmersive()
+        acceptRemoteIntent(intent)
         if (isUserUnlocked()) startUi() else waitForUserUnlock()
     }
 
@@ -139,7 +147,8 @@ class MainActivity : Activity() {
         uiStarted = true
         clearUnlockReceiver()
         power.start()
-        startRemote()
+        RemoteTokens.ensure(this)
+        RemoteService.ensureRunning(this)
         createWebView()
         registerSystemListeners()
         if (resumed) resumeUi()
@@ -158,26 +167,8 @@ class MainActivity : Activity() {
         emit("resume")
     }
 
-    /** Start the HY300 Remote server (0.0.0.0:8787). Serves the bundled remote page + token-protected API. */
-    private fun startRemote() {
-        val host = AndroidRemoteHost(this)
-        remoteHost = host
-        val server = RemoteServer(host)
-        remote = server
-        if (server.start()) {
-            Log.i(TAG, "remote: listening on 0.0.0.0:${server.boundPort}")
-            val urls = server.urls()
-            if (urls.isEmpty()) {
-                Log.i(TAG, "remote: no IPv4 address yet; open http://<projector-ip>:${server.boundPort}/?t=${host.token}")
-            } else {
-                urls.forEach { Log.i(TAG, "remote: open $it") }
-            }
-        } else {
-            Log.w(TAG, "remote: server did not start")
-        }
-    }
-
-    fun remoteInfoJson(): String = remote?.infoJson() ?: "{}"
+    /** Remote info for the in-OS QR/connect sheet; the server itself runs in the :remote process. */
+    fun remoteInfoJson(): String = RemoteInfo.json(this)
 
     /** True while the launcher activity is resumed (visible and not finishing). */
     fun isForeground(): Boolean = resumed && !isFinishing
@@ -188,6 +179,7 @@ class MainActivity : Activity() {
     fun publishRemoteState(json: String): Boolean {
         if (json.length > MAX_REMOTE_STATE_CHARS || !json.startsWith("{")) return false
         remoteStateJson = json
+        RemoteStateStore.writeLauncherState(this, json)
         return true
     }
 
@@ -199,32 +191,24 @@ class MainActivity : Activity() {
         }
     }
 
-    /**
-     * Hands a validated command to the WebView. Foreground: evaluate immediately. Backgrounded (Netflix, stock home,
-     * sleeping WebView): queue it and bring the launcher to the front; JS flushes the queue when it reports ready.
-     */
-    fun dispatchRemoteCommand(json: String): DispatchResult {
-        if (isFinishing || isDestroyed) return DispatchResult(false, error = "launcher unavailable")
-        if (resumed && webView != null && remoteHandlerReady) {
-            mainHandler.post { deliverRemoteCommand(json) }
-            return DispatchResult(true)
-        }
+    /** Queue a command forwarded by RemoteService until the WebView is ready (also covers a cold start). */
+    private fun acceptRemoteIntent(intent: Intent?) {
+        if (intent?.action != RemoteProtocol.ACTION_COMMAND) return
+        val json = intent.getStringExtra(RemoteProtocol.EXTRA_COMMAND) ?: return
+        enqueueRemote(json)
+    }
+
+    /** Deliver a command now when the launcher is on the wall, otherwise keep it for the next remoteReady(). */
+    private fun routeRemoteCommand(json: String) {
+        if (resumed && webView != null && remoteHandlerReady) mainHandler.post { deliverRemoteCommand(json) }
+        else enqueueRemote(json)
+    }
+
+    private fun enqueueRemote(json: String) {
         synchronized(remoteLock) {
             pendingRemote.addLast(PendingRemote(json, System.currentTimeMillis()))
             while (pendingRemote.size > MAX_PENDING_REMOTE) pendingRemote.removeFirst()
         }
-        mainHandler.post {
-            try {
-                startActivity(
-                    Intent(this, MainActivity::class.java).addFlags(
-                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP,
-                    ),
-                )
-            } catch (e: Exception) {
-                Log.w(TAG, "remote: could not bring launcher to front (${e.message})")
-            }
-        }
-        return DispatchResult(true, queued = true, broughtToFront = true)
     }
 
     private fun flushPendingRemote() {
@@ -282,8 +266,10 @@ class MainActivity : Activity() {
             settings.safeBrowsingEnabled = false
             // The photo wall loads from the projector's own loopback server (http://127.0.0.1:8787).
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            // Let the system reclaim the renderer while Netflix & co. are in front; we rebuild it on resume.
-            setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+            // Bound to the launcher process importance even while the WebView is still invisible before its first
+            // frame: LMK must not kill a renderer mid-rebuild while HY300 OS is on the wall (1 GB device), yet the
+            // renderer stays reclaimable as soon as the launcher is backgrounded behind YouTube/Netflix.
+            setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_BOUND, false)
             webViewClient = c
             webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(m: ConsoleMessage): Boolean {
@@ -386,6 +372,10 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == RemoteProtocol.ACTION_COMMAND) {
+            intent.getStringExtra(RemoteProtocol.EXTRA_COMMAND)?.let { routeRemoteCommand(it) }
+            return
+        }
         if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN) emit("home")
     }
 
@@ -393,6 +383,8 @@ class MainActivity : Activity() {
         super.onResume()
         resumed = true
         enterImmersive()
+        if (!RemoteService.isRunning(this)) RemoteService.ensureRunning(this)
+        syncWindowBrightness()
         if (!uiStarted) {
             if (isUserUnlocked()) {
                 clearUnlockReceiver()
@@ -450,12 +442,11 @@ class MainActivity : Activity() {
             v5.release()
             power.release()
         }
-        remote?.stop()
-        remote = null
-        remoteHost = null
         remoteHandlerReady = false
         synchronized(remoteLock) { pendingRemote.clear() }
         packageReceiver?.let { runCatching { unregisterReceiver(it) } }
+        brightnessReceiver?.let { runCatching { unregisterReceiver(it) } }
+        brightnessReceiver = null
         networkCallback?.let { cb -> runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(cb) } }
         webView?.let {
             root.removeView(it)
@@ -484,7 +475,6 @@ class MainActivity : Activity() {
         packageReceiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 client?.forgetArt(i.data?.schemeSpecificPart)
-                remoteHost?.invalidateApps()
                 emit("packages-changed")
             }
         }
@@ -506,6 +496,45 @@ class MainActivity : Activity() {
             getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networkCallback!!)
         } catch (e: Exception) {
             Log.w(TAG, "network callback failed", e)
+        }
+
+        brightnessReceiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (i.action != RemoteProtocol.ACTION_BRIGHTNESS) return
+                val v = i.getFloatExtra(RemoteProtocol.EXTRA_BRIGHTNESS, -1f)
+                if (v >= 0f) applyWindowBrightness(v)
+            }
+        }
+        val brightnessFilter = IntentFilter(RemoteProtocol.ACTION_BRIGHTNESS)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(brightnessReceiver, brightnessFilter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(brightnessReceiver, brightnessFilter)
+    }
+
+    private fun applyWindowBrightness(value: Float) {
+        runOnUiThread {
+            try {
+                val lp = window.attributes
+                lp.screenBrightness = value.coerceIn(0.02f, 1f)
+                window.attributes = lp
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** Remote brightness changes write the system setting while the launcher may be backgrounded; match on resume. */
+    private fun syncWindowBrightness() {
+        try {
+            if (!Settings.System.canWrite(this)) return
+            val level = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, -1)
+            if (level in 0..255) {
+                val desired = (level / 255f).coerceIn(0.02f, 1f)
+                if (kotlin.math.abs(window.attributes.screenBrightness - desired) > 0.01f) {
+                    val lp = window.attributes
+                    lp.screenBrightness = desired
+                    window.attributes = lp
+                }
+            }
+        } catch (_: Exception) {
         }
     }
 

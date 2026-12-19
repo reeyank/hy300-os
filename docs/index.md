@@ -43,7 +43,7 @@ You can install the signed hosted release from [https://hy300.reeyan.md](https:/
 
 | | |
 |---|---|
-| App version | v0.6.0 (versionCode 10) |
+| App version | v0.6.1 (versionCode 11) |
 | Package id | `app.hy300.os` |
 | Android support | Android 8.0+ (minSdk 26); built and tested on Android 14 / SDK 34 |
 | Bridge version | 6 (Wi-Fi, Bluetooth, audio, storage, system info, permissions, power, Remote, OTA) |

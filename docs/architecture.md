@@ -31,17 +31,18 @@ flowchart LR
     ST["Android Settings"]
     APPS["YouTube, Netflix, …"]
     subgraph APK["app.hy300.os (HOME + LAUNCHER + LEANBACK_LAUNCHER)"]
-      MA["MainActivity<br/>1 WebView, immersive, directBootAware"]
+      MA["MainActivity (launcher process)<br/>1 WebView, immersive, directBootAware"]
       AW["AssetWebViewClient<br/>https://appassets.androidplatform.net/assets/www/*<br/>/_native/icon|banner/&lt;pkg&gt;.png"]
       NB["NativeBridge + V5Bridge + PowerBridge<br/>window.Hy300Native"]
       UP["UpdateManager + UpdateCore<br/>PackageInstaller, SHA-256"]
-      RS["RemoteServer :8787 + AndroidRemoteHost<br/>token-protected HTTP API"]
+      RS["RemoteService (:remote foreground process)<br/>RemoteServer :8787 + AndroidRemoteHost + PowerBridge"]
       BR["BootHomeReceiver · PowerAdminReceiver · WakeActivity"]
       MA --> AW
       MA --> NB
       MA --> UP
-      MA --> RS
       MA --> BR
+      MA -->|"startForegroundService"| RS
+      RS -.->|"ACTION_REMOTE_COMMAND intent"| MA
     end
   end
 
@@ -212,7 +213,7 @@ Preview-only query flags and params (ignored on the projector):
 
 ## Android shell (`android/`)
 
-The shell is a single-module Gradle project: AGP 8.7.3, Kotlin 2.0.21, Gradle wrapper 8.9, `namespace`/`applicationId` `app.hy300.os`, compileSdk/targetSdk 34, minSdk 26, Java/Kotlin target 17, no AndroidX. Release builds enable R8 (`isMinifyEnabled`) and `isShrinkResources`; `proguard-rules.pro` keeps `@JavascriptInterface` members of `NativeBridge`. `versionCode`/`versionName` come from Gradle properties (defaults `10` / `0.6.0`).
+The shell is a single-module Gradle project: AGP 8.7.3, Kotlin 2.0.21, Gradle wrapper 8.9, `namespace`/`applicationId` `app.hy300.os`, compileSdk/targetSdk 34, minSdk 26, Java/Kotlin target 17, no AndroidX. Release builds enable R8 (`isMinifyEnabled`) and `isShrinkResources`; `proguard-rules.pro` keeps `@JavascriptInterface` members of `NativeBridge`. `versionCode`/`versionName` come from Gradle properties (defaults `11` / `0.6.1`).
 
 ### MainActivity and AssetWebViewClient
 
@@ -223,6 +224,7 @@ The shell is a single-module Gradle project: AGP 8.7.3, Kotlin 2.0.21, Gradle wr
 - **Renderer resilience:** `RENDERER_PRIORITY_IMPORTANT` with `setRendererPriorityPolicy(..., true)` lets Android reclaim the renderer when another app is in front. `onRenderProcessGone` drops the dead WebView and rebuilds it immediately or on the next resume (`needsRebuild`). If WebView itself is unusable, a native `TextView` fallback offers to open the stock home.
 - **Keys:** BACK and ESC are swallowed on `ACTION_UP` and emitted as `back`; the activity never finishes itself. Unmapped key-downs are logged and emitted as `key` with `keyCode`, `name` and `scanCode` (D-pad, Enter and volume keys pass through). `onNewIntent` with HOME/MAIN emits `home`.
 - **Lifecycle:** `onPause` emits `pause`, pauses the WebView and timers; `onResume` resumes them and emits `resume`. Package broadcasts (`PACKAGE_ADDED/REMOVED/CHANGED/REPLACED`) invalidate icon caches and emit `packages-changed`; the default network callback emits `network-changed`; `onTrimMemory` trims icon art, clears cache and emits `trim-memory`.
+- **WebView renderer priority:** `setRendererPriorityPolicy(RENDERER_PRIORITY_BOUND, false)` binds the renderer to the launcher process importance even while the WebView is still invisible before its first frame, so the low-memory killer does not kill a renderer mid-rebuild while HY300 OS is loading on the wall; when the launcher is backgrounded the renderer follows the app's background importance and stays reclaimable.
 - **Boot:** see [Direct Boot](#boot-home-and-direct-boot) below.
 
 ### Bridge classes
@@ -233,12 +235,13 @@ The shell is a single-module Gradle project: AGP 8.7.3, Kotlin 2.0.21, Gradle wr
 | `V5Bridge.kt` | Wi-Fi (state, scan, official system panel), Bluetooth (state, discovery, bonding, enable request), audio (volume, mute, test tone, outputs), storage (volumes, usage stats, per-app sizes), system info, runtime permissions and special app-ops; owns the broadcast receivers and caches |
 | `PowerBridge.kt` | v6 standby and wake (see [Power](#power-standby-and-wake)) |
 | `UpdateManager.kt` + `UpdateCore.kt` | OTA download, verification and install; `UpdateCore` is pure JVM (manifest parsing, URL/SHA validation, SHA-256) so it is host-testable |
-| `RemoteServer.kt` + `AndroidRemoteHost.kt` | The remote HTTP server and its device-side host adapter |
-| `BootHomeReceiver.kt`, `PowerAdminReceiver.kt`, `WakeActivity.kt` | Boot/update safety net, optional device admin, invisible wake activity |
+| `RemoteServer.kt` + `AndroidRemoteHost.kt` | The remote HTTP server and its device-side host adapter (runs in `:remote`) |
+| `RemoteService.kt` + `RemoteProtocol.kt` | Foreground service hosting the remote server in its own `:remote` process, cross-process state store, token store, command forwarding |
+| `BootHomeReceiver.kt`, `PowerAdminReceiver.kt`, `WakeActivity.kt` | Boot/update safety net (also starts `RemoteService`), optional device admin, invisible wake activity |
 
 ### Permissions and manifest queries
 
-Declared permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, legacy `BLUETOOTH`/`BLUETOOTH_ADMIN` (maxSdk 30), `CHANGE_WIFI_STATE`, `ACCESS_FINE_LOCATION`, `NEARBY_WIFI_DEVICES` (`neverForLocation`), `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT`, `MODIFY_AUDIO_SETTINGS`, `WRITE_SETTINGS`, `PACKAGE_USAGE_STATS`. There is no `QUERY_ALL_PACKAGES`; a `<queries>` block lists the launcher/leanback intents, settings actions, TV input service and the specific vendor packages the shell deep-links to. `network_security_config.xml` forbids cleartext everywhere except `127.0.0.1` and `localhost`.
+Declared permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, legacy `BLUETOOTH`/`BLUETOOTH_ADMIN` (maxSdk 30), `CHANGE_WIFI_STATE`, `ACCESS_FINE_LOCATION`, `NEARBY_WIFI_DEVICES` (`neverForLocation`), `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT`, `MODIFY_AUDIO_SETTINGS`, `WRITE_SETTINGS`, `PACKAGE_USAGE_STATS`. There is no `QUERY_ALL_PACKAGES`; a `<queries>` block lists the launcher/leanback intents, settings actions, TV input service and the specific vendor packages the shell deep-links to. `network_security_config.xml` forbids cleartext everywhere except `127.0.0.1` and `localhost`.
 
 `REQUEST_INSTALL_PACKAGES` must be declared even though the app only updates itself: PackageInstaller's install prompt refuses to show for an app targeting O+ without it.
 
@@ -246,7 +249,7 @@ Declared permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECEIVE_BOOT_COMP
 
 A small HTTP/1.1 server that starts with the launcher on **port 8787** (`0.0.0.0:8787`), written in plain JDK + Kotlin with no libraries, so the entire handler can be tested on a host JVM (`toolkit/remote/test`).
 
-- **Auth:** every request needs the per-install token, accepted as `?t=<token>` or `Authorization: Bearer <token>`, compared in constant time. `AndroidRemoteHost` generates 16 random bytes (32 hex chars) once with `SecureRandom` and keeps it in `SharedPreferences("hy300_remote")`. Without the token every route returns `401`.
+- **Auth:** every request needs the per-install token, accepted as `?t=<token>` or `Authorization: Bearer <token>`, compared in constant time. `RemoteTokens` generates 16 random bytes (32 hex chars) once with `SecureRandom` and keeps it in `SharedPreferences("hy300_remote")` (the same file 0.6.0 used, so existing links keep working). Without the token every route returns `401`.
 - **Transport and limits:** an accept thread plus a bounded pool of up to 8 workers; each connection closes after one response (`Connection: close`); header limit 16 KB, read timeout 8 s, command body 64 KB, upload body 12 MB, manifest of allowed MIME types/sniffed image formats; `..`, backslashes, encoded dots/slashes and NUL in paths are rejected; responses carry `X-Content-Type-Options: nosniff` and JSON errors are plain-language.
 - **Routes:**
 
@@ -260,10 +263,11 @@ A small HTTP/1.1 server that starts with the launcher on **port 8787** (`0.0.0.0
 | `GET /api/wall/<id>` | Serves a stored photo with `Cache-Control: private, max-age=31536000, immutable` and an `ETag` (304 on match) |
 
 - **Commands** (`COMMAND_TYPES`): `launchApp` (package id), `openUrl` (http/https), `setTheme` (`aurora`/`ember`/`mono`), `navigate` (one of `home`, `apps`, `search`, `mirror`, `ambient`, `settings`, `wifi`, `bluetooth`, `sound`, `storage`, plus up to 6 string params), `openAmbient`, `home`, `back`, `announce` (≤ 1000 chars, shown full-wall for 4–120 s), `showPhoto` (photo id; the server rewrites it to the tokenized loopback URL), `setBrightness`, `setVolume` (0–1), `getState`, `dismiss`, `powerOff`, `powerOn`. Unknown types, bad packages/URLs and out-of-range values are rejected with 400.
-- **Dispatch:** `powerOff`/`powerOn` run natively through `PowerBridge` without waiting for the WebView. Every other command is evaluated in the WebView as `window.__hy300Remote(cmd)` (with a `hy300:remote-command` CustomEvent fallback) by `src/features/remote/commands.ts`, which re-checks the shape and calls the same launcher APIs the UI uses. If the launcher is backgrounded, the WebView renderer was reclaimed, or the command handler is not ready yet, the shell queues the command (max 16, 30 s TTL) and brings the launcher to the front; JS calls `native.remoteReady()` when `RemoteOverlays` mounts and on every `resume`, flushing the queue.
-- **State publishing:** `RemoteOverlays` calls `startStateReporting()`, which debounces and pushes the launcher state via `native.remotePublishState(json)` (limit 16 KB) on route/theme/favorites/recents/overlay/power changes, on `resume`/`pause` and on `network-changed`.
+- **Process model (0.6.1):** the launcher WebView is heavy (Chromium renderer + main process) and Android's low-memory killer reclaims it while YouTube/Netflix is in front on the 1 GB HY300 Pro. `RemoteService` is a foreground service (`foregroundServiceType="specialUse"`, low-importance channel, ongoing notification) in its own `:remote` process with a small footprint (~11 MB PSS) and oom_adj 200, so the HTTP server, token, upload storage, app launching, volume/brightness and power controls survive even when the launcher main process is killed. The launcher persists its last reported state atomically to `filesDir/remote/launcher-state.json`, which the service reads for `/api/state`; `foreground` is derived live from the launcher process importance (`ActivityManager.runningAppProcesses`). Power state is shared through `filesDir/power/state.json`, so both processes agree and the service watchdog restores the screen timeout if the projector wakes by another route.
+- **Dispatch:** `powerOff`/`powerOn` run natively in the service through `PowerBridge` without waiting for the WebView. `launchApp`, `openUrl`, `setVolume`, `setBrightness` and `getState` also run natively in the service (brightness writes the system setting and notifies the launcher window if it is alive). Every command that needs the launcher page (`home`, `back`, `navigate`, `openAmbient`, `setTheme`, `announce`, `showPhoto`, `dismiss`) is forwarded as an explicit `ACTION_REMOTE_COMMAND` intent to `MainActivity` (allowed from the service because the app is the HOME/launcher role). `MainActivity` delivers it immediately when resumed with a ready WebView, otherwise queues it (max 16, 30 s TTL) and flushes when JS calls `native.remoteReady()` on mount and on every `resume`; the WebView still evaluates `window.__hy300Remote(cmd)` (with `hy300:remote-command` fallback) in `src/features/remote/commands.ts`, which re-checks the shape and calls the same launcher APIs the UI uses.
+- **State publishing:** `RemoteOverlays` calls `startStateReporting()`, which debounces and pushes the launcher state via `native.remotePublishState(json)` (limit 16 KB) on route/theme/favorites/recents/overlay/power changes, on `resume`/`pause` and on `network-changed`. The shell stores it in memory and writes it to `filesDir/remote/launcher-state.json` for the service; `getRemoteInfo()` computes token/urls/running status on demand from the shared token and live `:remote` process check.
 - **Loopback photo wall:** the launcher runs on the virtual https asset origin, so it cannot load a relative `/api/wall/` path. Photos pushed from the phone or uploaded by it are shown in the native-rendered photo overlay from `http://127.0.0.1:<port>/api/wall/<id>.<ext>?t=<token>`; that loopback URL is the only cleartext traffic the app permits.
-- **Tailscale role:** the server binds all interfaces, so the same URL works on the home Wi-Fi and over a tailnet. `AndroidRemoteHost.addresses()` classifies `tun*`/`tailscale*` interfaces and `100.64.0.0/10` addresses as `tailscale`, `wlan*`/`eth*` as `wifi`, and sorts tailnet first; the launcher's QR codes and the remote page list tailnet links first so a phone on cellular via Tailscale still reaches the projector. Nothing in the app configures Tailscale; it is an ordinary Android VPN, and the projector stays reachable while in standby because Android stays awake.
+- **Tailscale role:** the server binds all interfaces, so the same URL works on the home Wi-Fi and over a tailnet. `RemoteDevice.addresses()` classifies `tun*`/`tailscale*` interfaces and `100.64.0.0/10` addresses as `tailscale`, `wlan*`/`eth*` as `wifi`, and sorts tailnet first; the launcher's QR codes and the remote page list tailnet links first so a phone on cellular via Tailscale still reaches the projector. Nothing in the app configures Tailscale; it is an ordinary Android VPN, and the projector stays reachable while in standby because Android stays awake.
 - **Phone page:** `src/features/remote/web/` is a dependency-free HTML/CSS/JS page (tabs Home, Apps, Push, Look). `node toolkit/remote/build-web.mjs` inlines the CSS, JS, the two local fonts and the touch icon into the single bundled asset `android/app/src/main/assets/remote/index.html`. The page polls `/api/state` every 5 s and calls only its own origin.
 
 ## OTA self-update
@@ -325,14 +329,14 @@ flowchart TD
   Q -- "yes" --> UI["startUi()"]
   Q -- "no" --> WAIT["stay black; listen for ACTION_USER_UNLOCKED<br/>(+ 250 ms poll, up to 30 s)"]
   WAIT --> UI
-  UI --> P1["power.start()"] --> R["RemoteServer.start() :8787"] --> WV["createWebView() → load assets/www/index.html"] --> L["system listeners; reveal on first commit"]
+  UI --> P1["power.start()"] --> R["RemoteService.ensureRunning()<br/>foreground :remote starts RemoteServer :8787"] --> WV["createWebView() → load assets/www/index.html"] --> L["system listeners; reveal on first commit"]
   BOOT -.->|firmware started the stock launcher instead| BHR["BootHomeReceiver (BOOT_COMPLETED)<br/>brings HY300 OS to the front once"]
   UPD["In-place update replaced the APK"] --> BHR2["BootHomeReceiver (MY_PACKAGE_REPLACED)<br/>brings HY300 OS to the front once"]
 ```
 
 - `MainActivity` is `directBootAware`, so during Direct Boot the system can start it as HOME before credential-encrypted storage is available. While locked it shows only the black window; WebView, SharedPreferences (remote token) and the remote server all need unlocked storage, so they start as soon as `ACTION_USER_UNLOCKED` arrives (or when the unlock poll sees the user unlocked, or on window focus after unlock).
 - `provision.sh` sets both sides: `cmd package set-home-activity app.hy300.os/.MainActivity` and the `android.app.role.HOME` role holder (Direct Boot resolution picks the role holder). The stock launcher stays installed as a fallback.
-- `BootHomeReceiver` is a manifest-declared, non-exported receiver for `BOOT_COMPLETED` (sent after unlock) and `MY_PACKAGE_REPLACED`. If HY300 OS is not already foreground, it starts the HOME intent once. It never runs again until the next boot or update, so it never fights the user opening another app.
+- `BootHomeReceiver` is a manifest-declared, non-exported receiver for `BOOT_COMPLETED` (sent after unlock) and `MY_PACKAGE_REPLACED`. It starts `RemoteService` (foreground `:remote` process, sticky, `specialUse` FGS type allowed from boot on Android 14) so the remote is reachable, and if HY300 OS is not already foreground it starts the HOME intent once. It never runs again until the next boot or update, so it never fights the user opening another app. `MainActivity.startUi()`/`onResume()` also call `RemoteService.ensureRunning()` as a safety net.
 - `WakeActivity` is non-exported, `noHistory`, `singleTop`, and starts `MainActivity` after 120 ms.
 
 ## Power: standby and wake

@@ -9,15 +9,17 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import org.json.JSONObject
+import java.io.File
 import java.lang.reflect.Method
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Bridge v6: projector power controls.
+ * Bridge v6: projector power controls, usable from both the launcher process and the :remote service.
  *
  * "Shut off" is standby: HY300 OS temporarily sets Settings.System.SCREEN_OFF_TIMEOUT to a short value, so the
  * platform's normal idle path enters Dreaming (or sleep on stock builds). On this firmware the vendor
@@ -29,10 +31,16 @@ import java.util.concurrent.atomic.AtomicBoolean
  * A watchdog watches persist.screensave.running (1 while Dreaming) and restores the original timeout as soon as the
  * projector wakes by any route, so the short timeout never lingers. "Power on" restores the timeout and starts
  * WakeActivity with setTurnScreenOn(true) + setShowWhenLocked(true), the public API a normal app can use to wake.
+ *
+ * State lives in filesDir/power/state.json (atomic writes) instead of per-process SharedPreferences so the remote
+ * service and the launcher always agree, even while the launcher process is dead.
  */
-class PowerBridge(private val activity: MainActivity) {
-    private val pm: PowerManager? get() = activity.getSystemService(PowerManager::class.java)
-    private val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+class PowerBridge(
+    private val context: Context,
+    private val onEvent: ((String, JSONObject) -> Unit)? = null,
+    private val onStandbyChanged: (() -> Unit)? = null,
+) {
+    private val pm: PowerManager? get() = context.getSystemService(PowerManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val registered = AtomicBoolean(false)
     private var screenReceiver: BroadcastReceiver? = null
@@ -41,20 +49,78 @@ class PowerBridge(private val activity: MainActivity) {
     private val watchdog = object : Runnable {
         override fun run() {
             if (!isStandby()) return
-            val elapsed = SystemClock.elapsedRealtime() - prefs.getLong(KEY_STANDBY_AT, 0L)
+            val st = readState()
+            val elapsed = SystemClock.elapsedRealtime() - st.standbyAt
             val dreaming = screensaverRunning()
             if (dreaming) {
-                if (!prefs.getBoolean(KEY_CONFIRMED, false)) {
-                    prefs.edit().putBoolean(KEY_CONFIRMED, true).apply()
+                if (!st.confirmed) {
+                    writeState(st.copy(confirmed = true))
                     Log.i(TAG, "power: standby active (Dreaming, lamp off)")
                 }
-            } else if (prefs.getBoolean(KEY_CONFIRMED, false) || elapsed > DREAM_GRACE_MS) {
-                Log.i(TAG, "power: standby ended (confirmed=${prefs.getBoolean(KEY_CONFIRMED, false)}, elapsed=${elapsed}ms)")
+            } else if (st.confirmed || elapsed > DREAM_GRACE_MS) {
+                Log.i(TAG, "power: standby ended (confirmed=${st.confirmed}, elapsed=${elapsed}ms)")
                 restoreTimeoutAndClear()
-                activity.emit("power-state", JSONObject(stateJson()))
+                onEvent?.invoke("power-state", JSONObject(stateJson()))
                 return
             }
             if (isStandby()) handler.postDelayed(this, WATCH_MS)
+        }
+    }
+
+    private data class PowerState(val standby: Boolean, val confirmed: Boolean, val standbyAt: Long, val savedTimeout: Int)
+
+    private val stateFile: File get() = File(File(context.filesDir, "power"), "state.json")
+
+    @Synchronized
+    private fun readState(): PowerState {
+        val f = stateFile
+        if (f.isFile) {
+            try {
+                val o = JSONObject(f.readText())
+                return PowerState(
+                    o.optBoolean("standby", false),
+                    o.optBoolean("confirmed", false),
+                    o.optLong("standbyAt", 0L),
+                    o.optInt("savedTimeout", DEFAULT_TIMEOUT_MS),
+                )
+            } catch (_: Exception) {
+            }
+        }
+        // First run after 0.6.0: carry over the legacy SharedPreferences file once.
+        try {
+            val legacy = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (legacy.contains(KEY_STANDBY)) {
+                return PowerState(
+                    legacy.getBoolean(KEY_STANDBY, false),
+                    legacy.getBoolean(KEY_CONFIRMED, false),
+                    legacy.getLong(KEY_STANDBY_AT, 0L),
+                    legacy.getInt(KEY_SAVED_TIMEOUT, DEFAULT_TIMEOUT_MS),
+                )
+            }
+        } catch (_: Exception) {
+        }
+        return PowerState(false, false, 0L, DEFAULT_TIMEOUT_MS)
+    }
+
+    @Synchronized
+    private fun writeState(s: PowerState) {
+        try {
+            val dir = stateFile.parentFile ?: return
+            if (!dir.isDirectory && !dir.mkdirs()) return
+            val json = JSONObject()
+                .put("standby", s.standby)
+                .put("confirmed", s.confirmed)
+                .put("standbyAt", s.standbyAt)
+                .put("savedTimeout", s.savedTimeout)
+                .toString()
+            val tmp = File(dir, "state.json.tmp.${Process.myPid()}")
+            tmp.writeText(json)
+            if (!tmp.renameTo(stateFile)) {
+                stateFile.writeText(json)
+                tmp.delete()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "power: could not persist state (${e.message})")
         }
     }
 
@@ -64,16 +130,16 @@ class PowerBridge(private val activity: MainActivity) {
         true
     }
 
-    private fun isStandby(): Boolean = prefs.getBoolean(KEY_STANDBY, false)
+    private fun isStandby(): Boolean = readState().standby
 
     private fun canWrite(): Boolean = try {
-        Settings.System.canWrite(activity)
+        Settings.System.canWrite(context)
     } catch (_: Exception) {
         false
     }
 
     private fun writeRequestable(): Boolean = try {
-        Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${activity.packageName}")).resolveActivity(activity.packageManager) != null
+        Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${context.packageName}")).resolveActivity(context.packageManager) != null
     } catch (_: Exception) {
         false
     }
@@ -99,7 +165,7 @@ class PowerBridge(private val activity: MainActivity) {
     }
 
     private fun currentTimeout(): Int = try {
-        Settings.System.getInt(activity.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, DEFAULT_TIMEOUT_MS)
+        Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, DEFAULT_TIMEOUT_MS)
     } catch (_: Exception) {
         DEFAULT_TIMEOUT_MS
     }
@@ -131,17 +197,22 @@ class PowerBridge(private val activity: MainActivity) {
         }
     }
 
+    @Synchronized
     private fun restoreTimeoutAndClear() {
         handler.removeCallbacks(watchdog)
-        val saved = prefs.getInt(KEY_SAVED_TIMEOUT, DEFAULT_TIMEOUT_MS)
+        val st = readState()
+        val saved = if (st.savedTimeout > SHUTOFF_TIMEOUT_MS) st.savedTimeout else DEFAULT_TIMEOUT_MS
         try {
             if (currentTimeout() == SHUTOFF_TIMEOUT_MS && saved > SHUTOFF_TIMEOUT_MS) {
-                Settings.System.putInt(activity.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, saved)
+                Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, saved)
             }
         } catch (e: Exception) {
             Log.w(TAG, "power: could not restore screen timeout (${e.message})")
         }
-        prefs.edit().putBoolean(KEY_STANDBY, false).putBoolean(KEY_CONFIRMED, false).putLong(KEY_STANDBY_AT, 0L).apply()
+        if (st.standby) {
+            writeState(st.copy(standby = false, confirmed = false, standbyAt = 0L))
+            onStandbyChanged?.invoke()
+        }
     }
 
     fun stateJson(): String {
@@ -163,6 +234,7 @@ class PowerBridge(private val activity: MainActivity) {
         JSONObject().put("ok", ok).apply(extra).put("state", JSONObject(stateJson())).toString()
 
     /** Standby by shortening the screen timeout so the platform enters Dreaming and the vendor hook turns the lamp off. */
+    @Synchronized
     fun shutOffJson(): String {
         if (!canWrite()) {
             Log.w(TAG, "power: shut off refused (WRITE_SETTINGS not allowed)")
@@ -171,17 +243,15 @@ class PowerBridge(private val activity: MainActivity) {
                 put("error", "Power control isn't set up yet.")
             }
         }
-        if (isStandby()) return result(true) { put("already", true) }
+        val st = readState()
+        if (st.standby) return result(true) { put("already", true) }
         val current = currentTimeout()
-        if (current > SHUTOFF_TIMEOUT_MS) prefs.edit().putInt(KEY_SAVED_TIMEOUT, current).apply()
-        prefs.edit()
-            .putBoolean(KEY_STANDBY, true)
-            .putBoolean(KEY_CONFIRMED, false)
-            .putLong(KEY_STANDBY_AT, SystemClock.elapsedRealtime())
-            .apply()
+        val saved = if (current > SHUTOFF_TIMEOUT_MS) current else st.savedTimeout
+        writeState(PowerState(true, false, SystemClock.elapsedRealtime(), saved))
         return try {
-            Settings.System.putInt(activity.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, SHUTOFF_TIMEOUT_MS)
+            Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, SHUTOFF_TIMEOUT_MS)
             startWatchdog()
+            onStandbyChanged?.invoke()
             Log.i(TAG, "power: shut off requested (standby via ${SHUTOFF_TIMEOUT_MS}ms screen timeout)")
             result(true)
         } catch (e: Exception) {
@@ -197,22 +267,16 @@ class PowerBridge(private val activity: MainActivity) {
     /** Restore the timeout (which wakes a vendor Dreaming nap) and bring HY300 OS back with WakeActivity. */
     fun wakeJson(): String {
         val sleeping = isStandby() || !isInteractive()
-        if (!sleeping && activity.isForeground()) return result(true) { put("alreadyAwake", true) }
+        if (!sleeping && LauncherPresence.isForeground(context)) return result(true) { put("alreadyAwake", true) }
         Log.i(TAG, "power: wake requested (standby=${isStandby()}, interactive=${isInteractive()})")
         restoreTimeoutAndClear()
         lampPower(true)
         clearScreensaverFlag()
         return try {
-            activity.runOnUiThread {
-                try {
-                    activity.startActivity(
-                        Intent(activity, WakeActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                    )
-                } catch (e: Exception) {
-                    Log.w(TAG, "power: wake failed (${e.javaClass.simpleName}: ${e.message})")
-                }
-            }
+            context.startActivity(
+                Intent(context, WakeActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
             result(true)
         } catch (e: Exception) {
             Log.w(TAG, "power: wake failed (${e.javaClass.simpleName}: ${e.message})")
@@ -234,15 +298,10 @@ class PowerBridge(private val activity: MainActivity) {
             }
         }
         return try {
-            activity.runOnUiThread {
-                try {
-                    activity.startActivity(
-                        Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${activity.packageName}")),
-                    )
-                } catch (e: Exception) {
-                    Log.w(TAG, "power: settings screen failed (${e.javaClass.simpleName}: ${e.message})")
-                }
-            }
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
             result(true)
         } catch (e: Exception) {
             Log.w(TAG, "power: settings screen failed (${e.javaClass.simpleName}: ${e.message})")
@@ -253,23 +312,24 @@ class PowerBridge(private val activity: MainActivity) {
         }
     }
 
+    /** Arm the watchdog if standby is active (or a reboot happened while flagged). Idempotent. */
     fun start() {
-        val elapsed = SystemClock.elapsedRealtime()
-        val standbyAt = prefs.getLong(KEY_STANDBY_AT, 0L)
-        if (isStandby()) {
-            if (standbyAt > 0 && elapsed < standbyAt) {
+        val st = readState()
+        if (st.standby) {
+            if (st.standbyAt > 0 && SystemClock.elapsedRealtime() < st.standbyAt) {
                 // Rebooted while in standby: do not let the short timeout stick after boot.
                 restoreTimeoutAndClear()
             } else {
                 startWatchdog()
             }
         }
+        val emit = onEvent ?: return
         if (!registered.compareAndSet(false, true)) return
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 val on = i.action == Intent.ACTION_SCREEN_ON
                 Log.i(TAG, "power: screen ${if (on) "on" else "off"}")
-                activity.emit("power-state", JSONObject(stateJson()))
+                emit("power-state", JSONObject(stateJson()))
             }
         }
         screenReceiver = receiver
@@ -278,11 +338,12 @@ class PowerBridge(private val activity: MainActivity) {
             addAction(Intent.ACTION_SCREEN_OFF)
         }
         try {
-            if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-            else activity.registerReceiver(receiver, filter)
+            if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            else context.registerReceiver(receiver, filter)
         } catch (e: Exception) {
             Log.w(TAG, "power: screen receiver failed (${e.message})")
             registered.set(false)
+            screenReceiver = null
         }
     }
 
@@ -291,7 +352,7 @@ class PowerBridge(private val activity: MainActivity) {
         val receiver = screenReceiver ?: return
         screenReceiver = null
         registered.set(false)
-        runCatching { activity.unregisterReceiver(receiver) }
+        runCatching { context.unregisterReceiver(receiver) }
     }
 
     companion object {

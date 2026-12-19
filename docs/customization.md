@@ -155,7 +155,7 @@ The official hosted APK is signed with the HY300 OS release key and updates from
 
    The script refuses to publish if the APK's signer does not match `HY300_CERT_SHA256`, writes the manifest with `versionCode`, `versionName`, `apk`, `url`, `sha256`, `size`, `publishedAt`, `notes`, uploads atomically and verifies the public URLs. Use `--dry-run` to build and inspect the manifest without uploading, or `--skip-build` to reuse `.out/apk/hy300-os-release.apk`. `HY300_DRIVE` is only for copying the APK to a local folder and is optional.
 
-5. **Bump `versionCode` for every release** (`android/app/build.gradle.kts`, defaults `10` / `0.6.0`, overridable with `-PversionCode=` / `-PversionName=`). The app only offers an update whose `versionCode` is greater than the installed one.
+5. **Bump `versionCode` for every release** (`android/app/build.gradle.kts`, defaults `11` / `0.6.1`, overridable with `-PversionCode=` / `-PversionName=`). The app only offers an update whose `versionCode` is greater than the installed one.
 
 6. **Key changes and existing installs.** Android refuses to install an APK signed with a different key over an existing app. If your projector already has the hosted HY300 OS, uninstall it once (or `bash toolkit/adb/restore.sh --remove-hy300`), install your build, and from then on keep using the same key. Your settings start fresh after a reinstall.
 

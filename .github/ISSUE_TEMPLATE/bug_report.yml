@@ -25,7 +25,7 @@ body:
     attributes:
       label: HY300 OS version
       description: Settings → System → About this projector shows the version and versionCode. For the remote, the same version is on the projector.
-      placeholder: "Example: 0.6.0 (versionCode 10)"
+      placeholder: "Example: 0.6.1 (versionCode 11)"
   - type: dropdown
     id: install
     attributes:

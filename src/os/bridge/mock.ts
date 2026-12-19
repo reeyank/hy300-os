@@ -79,7 +79,7 @@ function act(message: string): boolean {
   return true;
 }
 
-const MOCK_UPDATE_CURRENT = { versionCode: 10, versionName: '0.6.0' };
+const MOCK_UPDATE_CURRENT = { versionCode: 11, versionName: '0.6.1' };
 const MOCK_UPDATE_LATEST = {
   versionCode: 11,
   versionName: '0.6.1',
@@ -175,7 +175,7 @@ export function createMockBridge(): RawNativeBridge {
   const info: DeviceInfo = {
     platform: 'browser',
     bridgeVersion: BRIDGE_VERSION,
-    appVersion: '0.6.0',
+    appVersion: '0.6.1',
     sdkInt: 0,
     release: '14',
     manufacturer: 'Magcubic',
@@ -412,8 +412,8 @@ export function createMockBridge(): RawNativeBridge {
         kernelVersion: '5.15.0-preview',
         abi: 'armeabi-v7a',
         uptimeMs: 8_040_000,
-        hy300Version: '0.6.0',
-        hy300VersionCode: 10,
+        hy300Version: '0.6.1',
+        hy300VersionCode: 11,
         bridgeVersion: BRIDGE_VERSION,
         displayWidth: 1280,
         displayHeight: 720,

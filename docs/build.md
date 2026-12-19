@@ -85,7 +85,7 @@ npm run android:build -- release           # same as above through npm
 4. Copies the APK to **`.out/apk/hy300-os-debug.apk`** or **`.out/apk/hy300-os-release.apk`** (also at `android/app/build/outputs/apk/<variant>/`).
 5. Prints `aapt2` badging (package, SDK levels, label, launchers) and `apksigner` certificate DN and SHA-256 when Build-Tools 34.0.0 is present.
 
-`versionCode` and `versionName` default to `10` and `0.6.0` (`android/app/build.gradle.kts`); override with Gradle properties, e.g. `./gradlew assembleRelease -PversionCode=11 -PversionName=0.6.1 -PwebDist=...`.
+`versionCode` and `versionName` default to `11` and `0.6.1` (`android/app/build.gradle.kts`); override with Gradle properties, e.g. `./gradlew assembleRelease -PversionCode=12 -PversionName=0.6.2 -PwebDist=...`.
 
 If you run Gradle directly (`cd android && ./gradlew assembleDebug`), the web assets come from `../dist` by default, so run `npm run build` first.
 
@@ -206,13 +206,13 @@ The manifest format (`scripts/publish-update.sh` writes it):
 
 ```json
 {
-  "versionCode": 10,
-  "versionName": "0.6.0",
-  "apk": "hy300-os-0.6.0.apk",
-  "url": "https://your-host.example/hy300-os-0.6.0.apk",
+  "versionCode": 11,
+  "versionName": "0.6.1",
+  "apk": "hy300-os-0.6.1.apk",
+  "url": "https://your-host.example/hy300-os-0.6.1.apk",
   "sha256": "<64 hex characters>",
-  "size": 451234,
-  "publishedAt": "2026-12-19T19:14:07Z",
+  "size": 439443,
+  "publishedAt": "2026-12-19T20:19:12Z",
   "notes": "One line or a short paragraph shown in Software update."
 }
 ```

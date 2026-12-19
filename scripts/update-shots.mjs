@@ -142,8 +142,8 @@ const SHOT_STATES = [
     run: async (page) => {
       const err = await reachCheckRow(page);
       ok(!err, 'focus: D-pad reaches Check for updates' + (err ? ' — ' + err : ''));
-      ok((await phaseOf(page)) === 'idle', 'focus: starts idle with HY300 OS 0.6.0');
-      ok(/HY300 OS 0\.6\.0/.test(await page.evaluate(() => document.querySelector('[data-update-phase]')?.textContent ?? '')), 'focus: current version shown');
+      ok((await phaseOf(page)) === 'idle', 'focus: starts idle with HY300 OS 0.6.1');
+      ok(/HY300 OS 0\.6\.1/.test(await page.evaluate(() => document.querySelector('[data-update-phase]')?.textContent ?? '')), 'focus: current version shown');
       ok((await activeId(page)) === 'set-sys-update-check', 'focus: Check for updates row has the lamp plate');
     },
   },
@@ -167,7 +167,7 @@ const SHOT_STATES = [
       await press(page, 'Enter', 100);
       await waitPhase(page, 'up_to_date');
       await page.waitForTimeout(100);
-      ok((await statusText(page)) === 'HY300 OS 0.6.0 is the latest.', 'up-to-date: copies "HY300 OS 0.6.0 is the latest."');
+      ok((await statusText(page)) === 'HY300 OS 0.6.1 is the latest.', 'up-to-date: copies "HY300 OS 0.6.1 is the latest."');
       ok((await activeId(page)) === 'set-sys-update-check', 'up-to-date: focus stays on Check for updates');
       ok((await page.locator('[data-focus-id="set-sys-update-retry"]').count()) === 0, 'up-to-date: no Try again row');
     },

@@ -29,8 +29,8 @@ android {
         applicationId = "app.hy300.os"
         minSdk = 26
         targetSdk = 34
-        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 10
-        versionName = (findProperty("versionName") as String?) ?: "0.6.0"
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 11
+        versionName = (findProperty("versionName") as String?) ?: "0.6.1"
     }
 
     signingConfigs {

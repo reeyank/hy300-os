@@ -8,14 +8,14 @@
 
 [![CI](https://github.com/reeyank/hy300-os/actions/workflows/ci.yml/badge.svg)](https://github.com/reeyank/hy300-os/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-0.6.0-1D2EBD.svg)](https://github.com/reeyank/hy300-os/releases/latest)
+[![Release](https://img.shields.io/badge/release-0.6.1-1D2EBD.svg)](https://github.com/reeyank/hy300-os/releases/latest)
 [![Android TV / HY300 Pro](https://img.shields.io/badge/Android%20TV-HY300%20Pro-black.svg)](docs/install.md)
 
 ## Highlights
 
-- **Standalone default home screen:** one small Android app (`app.hy300.os`, 433,723 bytes) installs over stock Android 14 as the HOME app without root and without uninstalling anything. Every built-in projector feature stays: ScreenCast / AirPlay mirroring, HDMI and USB input, focus and keystone, rotation, Wi-Fi, Bluetooth and the speaker.
+- **Standalone default home screen:** one small Android app (`app.hy300.os`, 439,443 bytes) installs over stock Android 14 as the HOME app without root and without uninstalling anything. Every built-in projector feature stays: ScreenCast / AirPlay mirroring, HDMI and USB input, focus and keystone, rotation, Wi-Fi, Bluetooth and the speaker.
 - **System screens inside the OS:** Wi-Fi, Bluetooth, Sound and Storage are HY300 OS screens instead of the stock Android settings app, and Settings covers Display, Projector, Network, Home, Ambient, Remote and System (About, All details, Software update, Power).
-- **HY300 Remote for iPhone and the web:** a built-in web remote on port 8787 over your home LAN or Tailscale. Scan the QR code in Settings → Remote, then launch apps, switch lights, push text or photos to the wall, and Shut off or Power on — no accounts and no extra app on the projector.
+- **HY300 Remote for iPhone and the web:** a built-in web remote on port 8787 over your home LAN or Tailscale. Scan the QR code in Settings → Remote, then launch apps, switch lights, push text or photos to the wall, and Shut off or Power on — no accounts and no extra app on the projector. The remote server runs in its own lightweight foreground process, so it stays online while YouTube or Netflix is open and even if Android reclaims the launcher process; Home or a message brings HY300 OS back.
 - **Updates through an in-app updater:** Settings → System → Software update checks the release server, downloads the signed APK, verifies its SHA-256, and hands it to Android's own install prompt. No cable, no ADB, and your data stays.
 - **Shut off and Power on:** Shut off puts the projector into standby — the lamp goes dark after about 10–13 seconds while Wi-Fi and the remote stay up — and Power on wakes it from the projector UI, Quick settings, HY300 Remote, or the physical remote.
 - **Boots straight into HY300 OS:** Direct Boot support, a boot-completed safety net, and the HOME-role check in the installer mean a power-on lands on HY300 OS without pressing HOME.
@@ -26,18 +26,18 @@
 
 The hosted path is the signed release APK plus its update server. The landing page is at [hy300.reeyan.md](https://hy300.reeyan.md); the release and update host is [hy300-os-releases.exe.xyz](https://hy300-os-releases.exe.xyz) (the same server, serving the manifest `latest.json` and versioned APKs, which the in-app updater uses). You install it once over ADB from a computer; after that the projector updates itself.
 
-1. **Download the signed APK.** Get [hy300-os-0.6.0.apk](https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk) from the release host or from [GitHub Releases](https://github.com/reeyank/hy300-os/releases/latest). It is **HY300 OS 0.6.0 (versionCode 10)**, 434 KB (433,723 bytes), Android 8.0+ (minSdk 26, targetSdk 34), SHA-256 `fe3c24950eb5173fe874ad77a5bca3cc366a525a8d67500649db641eefd66255`.
+1. **Download the signed APK.** Get [hy300-os-0.6.1.apk](https://hy300-os-releases.exe.xyz/hy300-os-0.6.1.apk) from the release host or from [GitHub Releases](https://github.com/reeyank/hy300-os/releases/latest). It is **HY300 OS 0.6.1 (versionCode 11)**, 439 KB (439,443 bytes), Android 8.0+ (minSdk 26, targetSdk 34), SHA-256 `dcd7e091a8109f5ea544f9f580bc0f6725193abe2bb45e417ee170394141867f`.
 2. **Turn on debugging on the projector.** On the stock firmware, open **Activity Launcher → Development** (or Settings → About → tap **Build number** / **Model** 7–10 times if your build exposes Developer options) and turn on **ADB debug** and **Wireless debugging**. Leave **USB debug** off — on the HY300 Pro it disables the USB-A port — unless you are installing over a USB-A to USB-C data cable, and turn it off again when done.
 3. **Install it over ADB.** Clone this repo on your computer for the toolkit scripts, then run `provision.sh` with the downloaded APK. It installs the APK, grants the six system-access permissions the in-OS screens use, makes HY300 OS the HOME app, and opens it:
    ```bash
    git clone https://github.com/reeyank/hy300-os.git
    cd hy300-os
-   bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.0.apk
+   bash toolkit/adb/provision.sh --ip 192.168.1.50 --apk ~/Downloads/hy300-os-0.6.1.apk
    # over a USB data cable, omit --ip:
-   bash toolkit/adb/provision.sh --apk ~/Downloads/hy300-os-0.6.0.apk
+   bash toolkit/adb/provision.sh --apk ~/Downloads/hy300-os-0.6.1.apk
    ```
-   If you are already connected with `adb`, the manual path is `adb install -r hy300-os-0.6.0.apk`, the two `adb shell` commands in [docs/install.md](docs/install.md), then `bash toolkit/adb/provision.sh --grants-only`. Source checkouts can run `bash toolkit/install.sh 192.168.1.50` instead, which builds the APK if needed and then runs provisioning plus a read-only inventory. The stock launcher stays installed as a fallback; `bash toolkit/adb/restore.sh --stock-home` switches back and `--remove-hy300` uninstalls HY300 OS. Full walkthrough: [docs/install.md](docs/install.md).
-   Upgrading from 0.5.0 or earlier? Those builds used an older package id and signing key, so HY300 OS 0.6.0 installs as a fresh app and cannot update them in place. Uninstall the old app first from Android's app list, then install 0.6.0 and run first-time setup again.
+   If you are already connected with `adb`, the manual path is `adb install -r hy300-os-0.6.1.apk`, the two `adb shell` commands in [docs/install.md](docs/install.md), then `bash toolkit/adb/provision.sh --grants-only`. Source checkouts can run `bash toolkit/install.sh 192.168.1.50` instead, which builds the APK if needed and then runs provisioning plus a read-only inventory. The stock launcher stays installed as a fallback; `bash toolkit/adb/restore.sh --stock-home` switches back and `--remove-hy300` uninstalls HY300 OS. Full walkthrough: [docs/install.md](docs/install.md).
+   Upgrading from 0.5.0 or earlier? Those builds used an older package id and signing key, so HY300 OS 0.6.1 installs as a fresh app and cannot update them in place. Uninstall the old app first from Android's app list, then install 0.6.1 and run first-time setup again. Updating from 0.6.0 is in place through Settings → System → Software update and keeps your settings, favorites and remote link.
 4. **Update from the projector from now on.** Open **Settings → System → Software update → Check for updates → Install update**. Android shows its own update prompt with **Cancel** focused: press **LEFT** to move to **Update**, then **OK**. The new build installs in place over Wi-Fi with your data, grants and HOME role intact.
 5. **Optional extras.** Connect HY300 Remote from **Settings → Remote** (scan the QR with an iPhone Camera; add Tailscale on the projector to reach it away from home), and run the reversible firmware cleanup with `bash toolkit/adb/debloat.sh` — it is a dry run unless you add `--apply`, never uninstalls, and writes a restore script first.
 
@@ -108,7 +108,7 @@ The UI and HY300 Remote screenshots are renders of the shipped web app and remot
 | Path | Role |
 | --- | --- |
 | `src/` | Vite + React 19 + TypeScript web app: Throw design system (`src/design`), shell and mock bridge (`src/os`), screens (`src/features`), shared UI (`src/ui`), and the HY300 Remote phone page (`src/features/remote/web`) |
-| `android/` | Kotlin Android shell: `MainActivity` (Direct Boot HOME), `NativeBridge` / `V5Bridge` (bridge v6), `RemoteServer`, `UpdateManager` / `UpdateCore`, `PowerBridge`, Gradle project |
+| `android/` | Kotlin Android shell: `MainActivity` (Direct Boot HOME), `NativeBridge` / `V5Bridge` (bridge v6), `RemoteService` / `RemoteServer` (foreground `:remote` process), `UpdateManager` / `UpdateCore`, `PowerBridge`, Gradle project |
 | `toolkit/` | ADB toolkit (`install.sh`, `provision.sh`, `inventory.sh`, `debloat.sh`, `restore.sh`, `checks.sh`), the protected package lists, and browser harnesses for HY300 Remote |
 | `scripts/` | Build, release and test scripts: `android-build.sh`, `publish-update.sh`, `screenshot.mjs`, `verify.mjs`, `wave5-*`, `power-*`, `update-shots.mjs`, `test-update-core.sh` |
 | `docs/` | Install, usage, remote, updates, build, development, architecture, customization, troubleshooting and FAQ guides, plus `docs/assets/` (hero and screenshots) |

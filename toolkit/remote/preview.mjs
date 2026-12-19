@@ -52,7 +52,7 @@ export function defaultMock() {
       manufacturer: 'Magcubic',
       sdk: 34,
       release: '14',
-      appVersion: '0.6.0',
+      appVersion: '0.6.1',
       displayWidth: 1280,
       displayHeight: 720,
     },
