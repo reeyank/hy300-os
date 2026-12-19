@@ -25,7 +25,7 @@ The toolkit scripts look for `adb` on your `PATH` first, then `~/Library/Android
 
 The current release is **HY300 OS v0.6.0 (versionCode 10)**, 434 KB (433,723 bytes).
 
-- **Hosted release server:** <https://hy300-os-releases.exe.xyz/>
+- **Hosted release server:** landing page <https://hy300.reeyan.md/> (the same server also answers at `hy300-os-releases.exe.xyz`)
   - Manifest: <https://hy300-os-releases.exe.xyz/latest.json>
   - v0.6.0 APK: <https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk>
 - **GitHub Releases:** <https://github.com/reeyank/hy300-os/releases> — each release carries its signed APK and notes.

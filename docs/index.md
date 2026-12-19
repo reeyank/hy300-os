@@ -2,7 +2,7 @@
 
 HY300 OS is a fast, standalone home screen for the Magcubic / Alwtniet **HY300 Pro** projector (Android 14, Allwinner H726, Mali-G31, 1 GB RAM, 1280×720). The interface is a Vite + React 19 + TypeScript app bundled into a small Android WebView shell that registers as the projector's HOME app on top of stock Android — every built-in feature (ScreenCast, keystone, focus, rotation, HDMI input, Wi-Fi and Bluetooth) keeps working.
 
-You can install the signed hosted release from [https://hy300-os-releases.exe.xyz](https://hy300-os-releases.exe.xyz), or build and sign it yourself from source. Everything here is MIT licensed; the code lives at [github.com/reeyank/hy300-os](https://github.com/reeyank/hy300-os) — the repo name matches the product name.
+You can install the signed hosted release from [https://hy300.reeyan.md](https://hy300.reeyan.md), or build and sign it yourself from source. Everything here is MIT licensed; the code lives at [github.com/reeyank/hy300-os](https://github.com/reeyank/hy300-os) — the repo name matches the product name.
 
 ## Where do you want to go?
 
@@ -50,4 +50,5 @@ You can install the signed hosted release from [https://hy300-os-releases.exe.xy
 | Web stack | Vite 8, React 19, TypeScript, zustand 5, lucide-react, clsx, motion (lazy only), uqr |
 | Design canvas | 1280×720 CSS px, scaled to the display |
 | Remote | `http://<projector-ip>:8787/?t=<token>`, LAN and Tailscale |
+| Landing page | `https://hy300.reeyan.md` |
 | Update host | `https://hy300-os-releases.exe.xyz/latest.json` |

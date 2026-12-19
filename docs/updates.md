@@ -23,7 +23,7 @@ If anything fails, the screen explains it in plain words — for example "Couldn
 
 ## The current hosted release
 
-- **Landing page:** <https://hy300-os-releases.exe.xyz/>
+- **Landing page:** <https://hy300.reeyan.md/> (the release host also answers at <https://hy300-os-releases.exe.xyz/> for the manifest and APKs)
 - **Manifest:** <https://hy300-os-releases.exe.xyz/latest.json>
 - **APK:** <https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk>
 - **Version:** HY300 OS **0.6.0**, versionCode **10**, package `app.hy300.os`

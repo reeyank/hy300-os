@@ -1,6 +1,6 @@
 # HY300 OS
 
-**HY300 OS is a fast, standalone home screen for the Magcubic / Alwtniet HY300 Pro projector — I built it for my own projector; if you have one too, you can use it or build your own.** Install the signed build from [hy300-os-releases.exe.xyz](https://hy300-os-releases.exe.xyz), or clone this repo, build it, and host your own updates.
+**HY300 OS is a fast, standalone home screen for the Magcubic / Alwtniet HY300 Pro projector — I built it for my own projector; if you have one too, you can use it or build your own.** Install the signed build from [hy300.reeyan.md](https://hy300.reeyan.md), or clone this repo, build it, and host your own updates.
 
 <p align="center">
   <img src="docs/assets/hero.png" alt="HY300 OS: Hero image with the HY300 OS wordmark on a Signal blue panel next to the Home screen of the HY300 Pro projector showing the clock, apps, and projector controls" width="100%">
@@ -24,7 +24,7 @@
 
 ## Use the hosted build
 
-The hosted path is the signed release APK plus its update server at [hy300-os-releases.exe.xyz](https://hy300-os-releases.exe.xyz) (manifest `latest.json`, versioned APKs, and a small landing page). You install it once over ADB from a computer; after that the projector updates itself.
+The hosted path is the signed release APK plus its update server. The landing page is at [hy300.reeyan.md](https://hy300.reeyan.md); the release and update host is [hy300-os-releases.exe.xyz](https://hy300-os-releases.exe.xyz) (the same server, serving the manifest `latest.json` and versioned APKs, which the in-app updater uses). You install it once over ADB from a computer; after that the projector updates itself.
 
 1. **Download the signed APK.** Get [hy300-os-0.6.0.apk](https://hy300-os-releases.exe.xyz/hy300-os-0.6.0.apk) from the release host or from [GitHub Releases](https://github.com/reeyank/hy300-os/releases/latest). It is **HY300 OS 0.6.0 (versionCode 10)**, 434 KB (433,723 bytes), Android 8.0+ (minSdk 26, targetSdk 34), SHA-256 `fe3c24950eb5173fe874ad77a5bca3cc366a525a8d67500649db641eefd66255`.
 2. **Turn on debugging on the projector.** On the stock firmware, open **Activity Launcher → Development** (or Settings → About → tap **Build number** / **Model** 7–10 times if your build exposes Developer options) and turn on **ADB debug** and **Wireless debugging**. Leave **USB debug** off — on the HY300 Pro it disables the USB-A port — unless you are installing over a USB-A to USB-C data cable, and turn it off again when done.
